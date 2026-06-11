@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bluelink Ventures Ltd — Landscape Design & Construction. 35+ years shaping gardens, estates, and outdoor environments across Nigeria.">
+  <title>Landscape Design & Construction | Bluelink Ventures Ltd</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/bluelink-shared.css">
+
+  <style>
+    /* ═══════════════════════════════════════════
+       DESIGN TOKENS — Bluelink Colour Lock
+    ═══════════════════════════════════════════ */
+    :root {
+      --navy:        #0B2D6E;
+      --navy-mid:    #1a4096;
+      --navy-dark:   #071428;
+      --yellow:      #F5C518;
+      --yellow-light:#FFD84D;
+      --white:       #FFFFFF;
+      --grey-body:   #4B5563;
+      --grey-light:  #6B7280;
+      --grey-bg:     #F9FAFB;
+      --grey-border: #E5E7EB;
+      --black:       #0A0A0F;
+      --dark-grey:   #1F2937;
+      --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ═══════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--white);
+      color: var(--grey-body);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    button { font-family: inherit; }
+
+    /* ═══════════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════════ */
+    #hero {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      min-height: 580px;
+      overflow: hidden;
+      background: var(--black);
+    }
+
+    /* Ken Burns slides — 5 slides */
+    .kb-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 40%;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 1.8s ease;
+    }
+    .kb-slide.active {
+      opacity: 1;
+      animation: kb0 9s ease-in-out infinite alternate;
+    }
+    .kb-slide:nth-child(2).active { animation-name: kb1; }
+    .kb-slide:nth-child(3).active { animation-name: kb2; }
+    .kb-slide:nth-child(4).active { animation-name: kb3; }
+    .kb-slide:nth-child(5).active { animation-name: kb4; }
+
+    @keyframes kb0 { from { transform: scale(1)    translate(0,0); }       to { transform: scale(1.08) translate(-1%,-0.5%); } }
+    @keyframes kb1 { from { transform: scale(1.06) translate(-0.5%,0); }   to { transform: scale(1)    translate(0.5%,0.5%);  } }
+    @keyframes kb2 { from { transform: scale(1)    translate(1%,0.5%); }   to { transform: scale(1.07) translate(-0.5%,0);    } }
+    @keyframes kb3 { from { transform: scale(1.05) translate(0,1%); }      to { transform: scale(1)    translate(-1%,-0.5%);  } }
+    @keyframes kb4 { from { transform: scale(1.04) translate(0.5%,-0.5%); } to { transform: scale(1.08) translate(-0.5%,0.5%); } }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg,
+        rgba(7,29,74,0.76) 0%,
+        rgba(11,45,110,0.50) 45%,
+        rgba(17,24,39,0.65) 100%
+      );
+      z-index: 2;
+    }
+
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Hand preview */
+    #hand-preview-canvas {
+      position: absolute;
+      top: 14px; left: 14px;
+      width: 160px; height: 120px;
+      z-index: 8;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 4px;
+      opacity: 0;
+      transition: opacity 0.5s;
+      pointer-events: none;
+      display: none;
+    }
+    #hand-preview-canvas.active { opacity: 1; display: block; }
+
+    #gesture-hint {
+      position: absolute;
+      top: 142px; left: 14px;
+      font-size: 10px;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 0.03em;
+      z-index: 8;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s;
+      max-width: 200px;
+    }
+    #gesture-hint.active { opacity: 1; }
+
+    #cam-video {
+      position: absolute;
+      width: 1px; height: 1px;
+      opacity: 0; pointer-events: none;
+    }
+
+    /* Hero content */
+    .hero-content {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 0 clamp(24px, 8vw, 120px) clamp(64px, 10vh, 110px);
+      max-width: 1400px;
+      margin: 0 auto;
+      left: 0; right: 0;
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.58);
+      margin-bottom: 18px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.9s 0.2s var(--ease-out), transform 0.9s 0.2s var(--ease-out);
+    }
+    .hero-eyebrow.in { opacity: 1; transform: none; }
+
+    .hero-h1 {
+      font-size: clamp(36px, 5.4vw, 76px);
+      font-weight: 800;
+      line-height: 1.07;
+      color: var(--white);
+      max-width: 860px;
+      margin-bottom: 22px;
+    }
+    .hero-h1 .word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(36px);
+      filter: blur(6px);
+      transition: opacity 0.65s var(--ease-out), transform 0.65s var(--ease-out), filter 0.65s var(--ease-out);
+    }
+    .hero-h1 .word.in { opacity: 1; transform: none; filter: none; }
+    .hero-h1 .sub {
+      font-weight: 300;
+      color: rgba(255,255,255,0.52);
+      font-size: 0.62em;
+    }
+
+    .hero-tagline {
+      font-size: clamp(14px, 1.65vw, 18px);
+      font-weight: 300;
+      color: rgba(255,255,255,0.80);
+      max-width: 540px;
+      line-height: 1.68;
+      margin-bottom: 38px;
+      min-height: 1.65em;
+      opacity: 0;
+      transition: opacity 0.6s 1.3s;
+    }
+    .hero-tagline.in { opacity: 1; }
+    .hero-tagline .cursor {
+      display: inline-block;
+      width: 2px; height: 1.1em;
+      background: rgba(255,255,255,0.7);
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 0.9s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .hero-ctas {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.8s 1.8s var(--ease-out), transform 0.8s 1.8s var(--ease-out);
+    }
+    .hero-ctas.in { opacity: 1; transform: none; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 14px 28px;
+      background: var(--white); color: var(--navy);
+      font-weight: 700; font-size: 13.5px; letter-spacing: 0.4px;
+      border: none; text-decoration: none; cursor: pointer;
+      transition: background 0.22s, transform 0.22s;
+    }
+    .btn-primary:hover { background: #dde4f0; transform: translateY(-2px); }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 14px 28px;
+      background: transparent; color: rgba(255,255,255,0.92);
+      font-weight: 600; font-size: 13.5px; letter-spacing: 0.4px;
+      border: 1.5px solid rgba(255,255,255,0.40);
+      text-decoration: none; cursor: pointer;
+      transition: border-color 0.22s, background 0.22s, transform 0.22s;
+    }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.07); transform: translateY(-2px); }
+
+    /* Camera consent */
+    #cam-ui {
+      position: absolute;
+      bottom: clamp(18px, 3.5vh, 38px);
+      right: clamp(20px, 3.5vw, 56px);
+      z-index: 6;
+    }
+    #cam-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 15px;
+      background: rgba(7,29,74,0.72);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: rgba(255,255,255,0.88);
+      font-size: 11.5px; font-weight: 500; cursor: pointer;
+      transition: background 0.22s;
+    }
+    #cam-btn:hover { background: rgba(7,29,74,0.95); }
+    #cam-label { font-size: 10.5px; color: rgba(255,255,255,0.45); margin-top: 5px; text-align: right; }
+
+    /* Template dots */
+    #t-dots {
+      position: absolute;
+      bottom: clamp(18px, 3.5vh, 38px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: flex; gap: 8px; align-items: center;
+    }
+    .t-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: rgba(255,255,255,0.3); border: none;
+      cursor: pointer; transition: background 0.3s, transform 0.3s; padding: 0;
+    }
+    .t-dot.on { background: white; transform: scale(1.55); }
+    .t-dot:focus-visible { outline: 2px solid white; }
+
+    /* Scroll cue */
+    .scroll-cue {
+      position: absolute;
+      bottom: clamp(18px, 3.5vh, 38px);
+      left: clamp(24px, 8vw, 120px);
+      z-index: 6;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      opacity: 0; transition: opacity 0.8s 2.3s;
+    }
+    .scroll-cue.in { opacity: 1; }
+    .scroll-cue span { font-size: 9.5px; font-weight: 600; letter-spacing: 2.5px; color: rgba(255,255,255,0.38); text-transform: uppercase; }
+    .scroll-line { width: 1px; height: 44px; background: linear-gradient(to bottom, rgba(255,255,255,0.55), rgba(255,255,255,0)); animation: sline 2.2s ease-in-out infinite; }
+    @keyframes sline { 0%,100%{opacity:0.4} 55%{opacity:1} }
+
+    /* ═══════════════════════════════════════════
+       TRUST STRIP
+    ═══════════════════════════════════════════ */
+    #trust-strip {
+      background: var(--navy);
+      padding: 30px clamp(24px, 8vw, 120px);
+    }
+    .trust-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 20px 0;
+    }
+    .trust-item {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      flex: 1 1 150px;
+    }
+    .trust-num {
+      font-size: clamp(24px, 2.6vw, 38px);
+      font-weight: 800; color: var(--white); line-height: 1; letter-spacing: -1px;
+    }
+    .trust-lbl {
+      font-size: 11px; font-weight: 500;
+      color: rgba(255,255,255,0.58); letter-spacing: 1px;
+      text-transform: uppercase; text-align: center;
+    }
+    .trust-sep { width: 1px; height: 50px; background: rgba(255,255,255,0.18); flex-shrink: 0; }
+
+    /* ═══════════════════════════════════════════
+       SHARED SECTION STYLES
+    ═══════════════════════════════════════════ */
+    .sect-pad { padding: clamp(64px, 9vh, 120px) clamp(24px, 8vw, 120px); }
+    .inner { max-width: 1280px; margin: 0 auto; }
+    .sect-label {
+      display: inline-block; font-size: 10.5px; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: var(--navy); border-bottom: 2px solid var(--navy);
+      padding-bottom: 4px; margin-bottom: 18px;
+    }
+    .sect-title {
+      font-size: clamp(26px, 3.2vw, 48px);
+      font-weight: 800; color: var(--navy); line-height: 1.12; margin-bottom: 16px;
+    }
+    .sect-sub {
+      font-size: 15.5px; color: var(--grey-light);
+      max-width: 580px; line-height: 1.7; margin-bottom: 52px;
+    }
+
+    /* Magical scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      filter: blur(3px);
+      transition: opacity 0.75s var(--ease-out), transform 0.75s var(--ease-out), filter 0.75s var(--ease-out);
+    }
+    .reveal.vis { opacity: 1; transform: none; filter: none; }
+
+    /* ═══════════════════════════════════════════
+       SERVICES SECTION
+    ═══════════════════════════════════════════ */
+    #services {
+      background: var(--white);
+      padding: clamp(64px, 9vh, 120px) clamp(24px, 8vw, 120px);
+      position: relative;
+    }
+    /* Subtle dot-grid watermark */
+    #services::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(circle, rgba(11,45,110,0.045) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 0;
+    }
+
+    .svc-card {
+      position: relative;
+      padding: 32px 28px 28px;
+      background: var(--white);
+      border: 1px solid var(--grey-border);
+      margin: -1px 0 0 -1px;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(26px);
+      filter: blur(3px);
+      transition: opacity 0.65s var(--ease-out), transform 0.65s var(--ease-out), filter 0.65s var(--ease-out), border-color 0.3s, box-shadow 0.35s;
+    }
+    .svc-card.vis { opacity: 1; transform: none; filter: none; }
+    .svc-card::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0;
+      height: 3px; width: 0;
+      background: var(--navy);
+      transition: width 0.4s var(--ease-out);
+    }
+    .svc-card:hover::after { width: 100%; }
+    .svc-card:hover { border-color: rgba(11,45,110,0.15); box-shadow: 0 8px 36px rgba(11,45,110,0.10); z-index: 1; }
+
+    .svc-num {
+      position: absolute; top: 20px; right: 20px;
+      font-size: 11px; font-weight: 700; color: rgba(11,45,110,0.16);
+      font-variant-numeric: tabular-nums; letter-spacing: 0.5px;
+    }
+    .svc-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+    .svc-icon svg { width: 32px; height: 32px; color: var(--navy); }
+    .svc-title { font-size: 14.5px; font-weight: 700; color: var(--navy); line-height: 1.35; margin-bottom: 8px; }
+    .svc-desc  { font-size: 12.5px; color: var(--grey-light); line-height: 1.65; }
+
+    /* ═══════════════════════════════════════════
+       PROCESS BAND — 4 STEPS
+    ═══════════════════════════════════════════ */
+    #process-band {
+      background: var(--grey-bg);
+      border-top: 1px solid var(--grey-border);
+      border-bottom: 1px solid var(--grey-border);
+      padding: clamp(64px, 9vh, 110px) clamp(24px, 8vw, 120px);
+    }
+    .proc-steps {
+      display: flex;
+      align-items: flex-start;
+      margin-top: 48px;
+      flex-wrap: wrap;
+    }
+    .proc-step {
+      flex: 1 1 180px;
+      padding: 28px 20px 28px 0;
+    }
+    .proc-arrow {
+      display: flex; align-items: flex-start;
+      padding-top: 52px;
+      color: rgba(11,45,110,0.25);
+      flex-shrink: 0;
+    }
+    .proc-arrow svg { width: 24px; height: 24px; }
+    .proc-step-num {
+      display: block;
+      font-size: 10px; font-weight: 700; letter-spacing: 2.5px;
+      color: rgba(11,45,110,0.30);
+      margin-bottom: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .proc-icon-wrap {
+      width: 46px; height: 46px;
+      background: var(--navy);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+    }
+    .proc-icon-wrap svg { color: white; width: 22px; height: 22px; }
+    .proc-step-title {
+      font-size: 15px; font-weight: 700; color: var(--navy);
+      margin-bottom: 10px; line-height: 1.3;
+    }
+    .proc-step-desc {
+      font-size: 13px; color: var(--grey-light); line-height: 1.72;
+    }
+
+    /* ═══════════════════════════════════════════
+       GALLERY — Dual auto-scroll rows
+    ═══════════════════════════════════════════ */
+    #gallery-band {
+      padding: clamp(56px, 7vh, 96px) 0;
+      overflow: hidden;
+      background: var(--grey-bg);
+      border-top: 1px solid var(--grey-border);
+    }
+    .gallery-head {
+      padding: 0 clamp(24px, 8vw, 120px);
+      max-width: 1280px; margin: 0 auto 40px;
+    }
+    .gallery-runner { overflow: hidden; margin-bottom: 14px; }
+    .gallery-track {
+      display: flex; gap: 18px;
+      width: max-content;
+      animation: gallRun 48s linear infinite;
+    }
+    .gallery-track.rev { animation: gallRunRev 42s linear infinite; }
+    .gallery-track:hover { animation-play-state: paused; }
+    @keyframes gallRun    { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
+    @keyframes gallRunRev { from { transform: translateX(-50%); } to { transform: translateX(0); }    }
+
+    .gal-item { flex-shrink: 0; width: 340px; height: 248px; overflow: hidden; position: relative; }
+    .gal-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.55s var(--ease-out); }
+    .gal-item:hover img { transform: scale(1.06); }
+    .gal-caption {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 11px 15px;
+      background: linear-gradient(to top, rgba(7,29,74,0.82), transparent);
+      font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.82); letter-spacing: 0.4px;
+    }
+
+    /* ═══════════════════════════════════════════
+       SLOW PAN STRIP — Third moving image row
+    ═══════════════════════════════════════════ */
+    #pan-strip {
+      overflow: hidden;
+      background: var(--black);
+      padding: clamp(48px, 6vh, 80px) 0;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .pan-head {
+      padding: 0 clamp(24px, 8vw, 120px);
+      max-width: 1280px; margin: 0 auto 36px;
+    }
+    .pan-head .sect-label { color: rgba(255,255,255,0.38); border-color: rgba(255,255,255,0.2); }
+    .pan-head .sect-title { color: var(--white); font-size: clamp(24px, 2.8vw, 42px); }
+    .pan-runner { overflow: hidden; }
+    .pan-track {
+      display: flex; gap: 24px;
+      width: max-content;
+      animation: slowPan 90s linear infinite;
+    }
+    .pan-track:hover { animation-play-state: paused; }
+    @keyframes slowPan { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .pan-item {
+      flex-shrink: 0; width: 420px; height: 280px;
+      overflow: hidden; position: relative;
+    }
+    .pan-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.9s var(--ease-out);
+    }
+    .pan-item:hover img { transform: scale(1.04); }
+    .pan-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(7,29,74,0.80), transparent 60%);
+    }
+    .pan-label {
+      position: absolute; bottom: 14px; left: 16px;
+      font-size: 9.5px; font-weight: 700; letter-spacing: 2.5px;
+      text-transform: uppercase; color: rgba(255,255,255,0.72); z-index: 2;
+    }
+
+    /* ═══════════════════════════════════════════
+       FEATURED PROJECTS
+    ═══════════════════════════════════════════ */
+    #projects {
+      background: var(--black);
+      padding: clamp(64px, 9vh, 120px) clamp(24px, 8vw, 120px);
+    }
+    .projects-head .sect-title { color: var(--white); }
+    .projects-head .sect-label { color: rgba(255,255,255,0.42); border-color: rgba(255,255,255,0.25); }
+    .projects-head .sect-sub   { color: rgba(255,255,255,0.48); }
+
+    .proj-grid {
+      max-width: 1280px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 22px;
+    }
+    .proj-card {
+      position: relative; height: 380px;
+      overflow: hidden; display: block; text-decoration: none;
+    }
+    .proj-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.65s var(--ease-out); }
+    .proj-card:hover img { transform: scale(1.06); }
+    .proj-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(7,29,74,0.90) 0%, rgba(7,29,74,0.18) 55%, transparent 100%);
+      transition: background 0.4s;
+    }
+    .proj-card:hover .proj-overlay { background: linear-gradient(to top, rgba(7,29,74,0.96) 0%, rgba(7,29,74,0.40) 60%, rgba(7,29,74,0.06) 100%); }
+    .proj-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 28px; }
+    .proj-tag { font-size: 9.5px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.48); margin-bottom: 8px; }
+    .proj-name { font-size: 20px; font-weight: 700; color: white; line-height: 1.2; margin-bottom: 8px; }
+    .proj-loc  { font-size: 12.5px; color: rgba(255,255,255,0.56); display: flex; align-items: center; gap: 5px; }
+    .proj-arrow {
+      position: absolute; top: 22px; right: 22px;
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.09);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: translateY(4px);
+      transition: opacity 0.32s, transform 0.32s;
+    }
+    .proj-card:hover .proj-arrow { opacity: 1; transform: none; }
+
+    /* ═══════════════════════════════════════════
+       CTA BAND
+    ═══════════════════════════════════════════ */
+    #cta-band {
+      background: var(--navy);
+      padding: clamp(60px, 8vh, 108px) clamp(24px, 8vw, 120px);
+      text-align: center;
+    }
+    .cta-inner { max-width: 680px; margin: 0 auto; }
+    #cta-band h2 { font-size: clamp(24px, 2.8vw, 40px); font-weight: 800; color: var(--white); margin-bottom: 18px; line-height: 1.15; }
+    #cta-band p { font-size: 15.5px; color: rgba(255,255,255,0.68); line-height: 1.68; margin-bottom: 36px; }
+    .cta-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-cta-w {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 16px 32px; background: var(--white); color: var(--navy);
+      font-weight: 700; font-size: 14px; text-decoration: none;
+      transition: background 0.22s, transform 0.22s;
+    }
+    .btn-cta-w:hover { background: #dde4f0; transform: translateY(-2px); }
+    .btn-cta-wa {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 16px 32px; background: transparent; color: var(--white);
+      font-weight: 600; font-size: 14px; text-decoration: none;
+      border: 1.5px solid rgba(255,255,255,0.40);
+      transition: background 0.22s, border-color 0.22s, transform 0.22s;
+    }
+    .btn-cta-wa:hover { background: rgba(255,255,255,0.09); border-color: white; transform: translateY(-2px); }
+
+    /* ═══════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════ */
+    footer { background: var(--dark-grey); padding: 52px clamp(24px, 8vw, 120px) 32px; }
+    .footer-row {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; gap: 36px;
+      justify-content: space-between; padding-bottom: 36px;
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+    }
+    .footer-brand h3 { font-size: 16px; font-weight: 700; color: white; margin-bottom: 8px; }
+    .footer-brand p { font-size: 13px; color: rgba(255,255,255,0.42); max-width: 240px; line-height: 1.65; }
+    .footer-col h4 { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 2.5px; color: rgba(255,255,255,0.35); margin-bottom: 14px; }
+    .footer-col a, .footer-col p { display: block; font-size: 13.5px; color: rgba(255,255,255,0.6); text-decoration: none; margin-bottom: 8px; line-height: 1.55; transition: color 0.2s; }
+    .footer-col a:hover { color: white; }
+    .footer-bottom {
+      max-width: 1280px; margin: 24px auto 0;
+      display: flex; flex-wrap: wrap; gap: 10px 24px;
+      justify-content: space-between; align-items: center;
+    }
+    .footer-bottom p, .footer-bottom a { font-size: 11.5px; color: rgba(255,255,255,0.3); text-decoration: none; }
+    .footer-bottom a:hover { color: rgba(255,255,255,0.6); }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════ */
+    @media (max-width: 768px) {
+      .trust-sep { display: none; }
+      .trust-inner { gap: 20px; justify-content: center; }
+      .trust-item { flex: 0 0 42%; }
+      .hero-content { padding-bottom: 80px; }
+      #cam-ui { top: 14px; bottom: auto; }
+      .scroll-cue { display: none; }
+      .proc-steps { flex-direction: column; gap: 0; }
+      .proc-arrow { display: none; }
+      .proc-step { padding: 20px 0; border-bottom: 1px solid var(--grey-border); }
+    }
+    @media (max-width: 480px) {
+      .hero-h1 { font-size: 30px; }
+      .services-grid { grid-template-columns: 1fr; }
+      .pan-item { width: 300px; height: 200px; }
+    }
+
+    /* ═══════════════════════════════════════════
+       REDUCED MOTION
+    ═══════════════════════════════════════════ */
+    @media (prefers-reduced-motion: reduce) {
+      .kb-slide { animation: none !important; }
+      .gallery-track, .pan-track { animation: none !important; }
+      .hero-h1 .word, .reveal, .svc-card { transition: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+      .hero-eyebrow, .hero-tagline, .hero-ctas, .scroll-cue { transition: none !important; opacity: 1 !important; transform: none !important; }
+      .scroll-line { animation: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+<a id="back-btn" href="index.html" style="position:fixed;top:20px;left:20px;z-index:20;padding:9px 18px;background:rgba(11,45,110,.85);color:#fff;border:1px solid rgba(245,197,24,.3);font-size:13px;font-weight:600;text-decoration:none;border-radius:6px">← All Services</a>
+
+<!-- ════════════════════════════════════════════
+     HERO — 5 Ken Burns slides, NO back button
+════════════════════════════════════════════ -->
+<section id="hero" role="banner" aria-label="Bluelink Ventures — Landscape Design & Construction">
+
+  <!-- Ken Burns Slides — 5 slides — [REPLACE WITH BLUELINK ASSETS] -->
+  <div class="kb-slide active" style="background-image:url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1920&q=80')" role="img" aria-label="Garden design — replace with Bluelink asset"></div>
+  <div class="kb-slide"        style="background-image:url('https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1920&q=80')" role="img" aria-label="Garden pathway — replace with Bluelink asset"></div>
+  <div class="kb-slide"        style="background-image:url('https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=1920&q=80')" role="img" aria-label="Pool and deck — replace with Bluelink asset"></div>
+  <div class="kb-slide"        style="background-image:url('https://images.unsplash.com/photo-1504701954957-2010ec3bcec1?w=1920&q=80')" role="img" aria-label="Estate grounds — replace with Bluelink asset"></div>
+  <div class="kb-slide"        style="background-image:url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1920&q=80')" role="img" aria-label="Tree-lined avenue — replace with Bluelink asset"></div>
+
+  <div class="hero-overlay" aria-hidden="true"></div>
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+  <video id="cam-video" playsinline muted aria-hidden="true"></video>
+  <canvas id="hand-preview-canvas" aria-hidden="true"></canvas>
+  <div id="gesture-hint" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow" id="ey">Landscape Design &amp; Construction &nbsp;·&nbsp; Bluelink Ventures Ltd</p>
+
+    <h1 class="hero-h1" id="h1-el" aria-label="Landscape Design & Construction — Outdoor Environments Built to Last in Nigeria">
+      <span class="word">Landscape</span>&nbsp;<span class="word">Design</span>&nbsp;<span class="word">&amp;</span>&nbsp;<span class="word">Construction</span><br>
+      <span class="word sub">Outdoor&nbsp;Environments&nbsp;Built&nbsp;to&nbsp;Last&nbsp;in&nbsp;Nigeria</span>
+    </h1>
+
+    <p class="hero-tagline" id="tagline" aria-live="polite"></p>
+
+    <div class="hero-ctas" id="hero-ctas">
+      <a href="#services" class="btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        Explore Services
+      </a>
+      <a href="#cta-band" class="btn-ghost">Speak with an Advisor</a>
+    </div>
+  </div>
+
+  <div id="cam-ui">
+    <button id="cam-btn" aria-label="Enable camera for interactive hand-gesture particle control">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      Enable Camera Interaction
+    </button>
+    <p id="cam-label">☝️ Point · ✋ Palm · ✊ Fist · 🤏 Pinch</p>
+  </div>
+
+  <div id="t-dots" role="tablist" aria-label="Particle template selector">
+    <button class="t-dot on" role="tab" aria-selected="true"  aria-label="Rolling Hills"    data-t="0" tabindex="0"></button>
+    <button class="t-dot"    role="tab" aria-selected="false" aria-label="Garden Path"      data-t="1" tabindex="-1"></button>
+    <button class="t-dot"    role="tab" aria-selected="false" aria-label="Tree Canopy"      data-t="2" tabindex="-1"></button>
+    <button class="t-dot"    role="tab" aria-selected="false" aria-label="Terraced Greens"  data-t="3" tabindex="-1"></button>
+    <button class="t-dot"    role="tab" aria-selected="false" aria-label="Water &amp; Pool" data-t="4" tabindex="-1"></button>
+    <button class="t-dot"    role="tab" aria-selected="false" aria-label="Floral Border"    data-t="5" tabindex="-1"></button>
+  </div>
+
+  <div class="scroll-cue" id="scue">
+    <div class="scroll-line" aria-hidden="true"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     TRUST STRIP
+════════════════════════════════════════════ -->
+<div id="trust-strip" role="complementary" aria-label="Key credentials">
+  <div class="trust-inner">
+    <div class="trust-item"><span class="trust-num">35+</span><span class="trust-lbl">Years in Practice</span></div>
+    <div class="trust-sep" aria-hidden="true"></div>
+    <div class="trust-item"><span class="trust-num">6</span><span class="trust-lbl">Service Disciplines</span></div>
+    <div class="trust-sep" aria-hidden="true"></div>
+    <div class="trust-item"><span class="trust-num" style="font-size:clamp(14px,1.6vw,20px);letter-spacing:0">Zoo&nbsp;·&nbsp;Stone&nbsp;·&nbsp;Agulu</span><span class="trust-lbl">Landmark Projects</span></div>
+    <div class="trust-sep" aria-hidden="true"></div>
+    <div class="trust-item"><span class="trust-num">2</span><span class="trust-lbl">Offices: Enugu &amp; Abuja</span></div>
+    <div class="trust-sep" aria-hidden="true"></div>
+    <div class="trust-item"><span class="trust-num" style="font-size:clamp(14px,1.6vw,20px);letter-spacing:0">Soft&nbsp;+&nbsp;Hard</span><span class="trust-lbl">Full-Spectrum Landscape</span></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     SERVICES
+════════════════════════════════════════════ -->
+<section id="services" aria-label="Landscape sub-services">
+  <div class="inner">
+    <div class="reveal">
+      <span class="sect-label">What We Deliver</span>
+      <h2 class="sect-title">Six Landscape Disciplines</h2>
+      <p class="sect-sub">From first design consultation to long-term grounds care — every aspect of your outdoor environment managed under one team.</p>
+    </div>
+    <div class="services-grid" id="svc-grid" aria-label="Services grid"></div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     PROCESS BAND — Survey → Design → Build → Maintain
+════════════════════════════════════════════ -->
+<section id="process-band" aria-label="How we work — four-phase process">
+  <div class="inner">
+    <div class="reveal">
+      <span class="sect-label">How We Work</span>
+      <h2 class="sect-title">From Blank Canvas to Living Landscape</h2>
+      <p class="sect-sub">Every project follows a structured four-phase methodology — ensuring precision from first site visit to long-term care.</p>
+    </div>
+    <div class="proc-steps">
+
+      <div class="proc-step reveal">
+        <span class="proc-step-num">01</span>
+        <div class="proc-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="11" r="3"/></svg>
+        </div>
+        <h3 class="proc-step-title">Site Survey</h3>
+        <p class="proc-step-desc">Ground assessment, topography and drainage mapping, soil analysis, and project brief development with the client.</p>
+      </div>
+
+      <div class="proc-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+
+      <div class="proc-step reveal" style="transition-delay:0.10s">
+        <span class="proc-step-num">02</span>
+        <div class="proc-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M5 7l3 3 4-4 4 4 3-3"/></svg>
+        </div>
+        <h3 class="proc-step-title">Design &amp; 3D Visualisation</h3>
+        <p class="proc-step-desc">Landscape plan, planting schedule, material palette, and 3D renders — so you see every detail before work begins on site.</p>
+      </div>
+
+      <div class="proc-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+
+      <div class="proc-step reveal" style="transition-delay:0.20s">
+        <span class="proc-step-num">03</span>
+        <div class="proc-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </div>
+        <h3 class="proc-step-title">Build &amp; Install</h3>
+        <p class="proc-step-desc">Hardscape construction, soft landscaping, drainage installation, and all landscape features executed to the approved design.</p>
+      </div>
+
+      <div class="proc-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+
+      <div class="proc-step reveal" style="transition-delay:0.30s">
+        <span class="proc-step-num">04</span>
+        <div class="proc-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <h3 class="proc-step-title">Maintain &amp; Care</h3>
+        <p class="proc-step-desc">Scheduled grounds maintenance, lawn care programmes, and seasonal management to keep your landscape thriving year-round.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     GALLERY — Dual auto-scroll rows
+════════════════════════════════════════════ -->
+<section id="gallery-band" aria-label="Landscape project gallery">
+  <div class="gallery-head reveal">
+    <span class="sect-label">Our Work</span>
+    <h2 class="sect-title">Grounds We Have Shaped</h2>
+  </div>
+  <div class="gallery-runner">
+    <div class="gallery-track" id="gal-track" aria-hidden="true"></div>
+  </div>
+  <div class="gallery-runner">
+    <div class="gallery-track rev" id="gal-track-2" aria-hidden="true"></div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     SLOW PAN STRIP — Third image row
+════════════════════════════════════════════ -->
+<section id="pan-strip" aria-label="Slow pan — named project imagery">
+  <div class="pan-head reveal">
+    <span class="sect-label">Environments Transformed</span>
+    <h2 class="sect-title">Named Projects</h2>
+  </div>
+  <div class="pan-runner">
+    <div class="pan-track" id="pan-track" aria-hidden="true"></div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     FEATURED PROJECTS
+════════════════════════════════════════════ -->
+<section id="projects" aria-label="Featured landscape projects">
+  <div class="inner">
+    <div class="projects-head reveal">
+      <span class="sect-label">Featured Projects</span>
+      <h2 class="sect-title">Signature Grounds</h2>
+      <p class="sect-sub">A selection of Bluelink's completed landscape design and construction commissions across Nigeria.</p>
+    </div>
+    <div class="proj-grid">
+
+      <a href="https://www.bluelinkventuresltd.com/projects/zoo-estate" class="proj-card reveal" aria-label="Zoo Estate — Enugu State">
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80"
+             alt="Zoo Estate landscape — [REPLACE WITH BLUELINK ASSET]" loading="lazy">
+        <div class="proj-overlay"></div>
+        <div class="proj-info">
+          <p class="proj-tag">Estate Grounds · Hard + Soft Landscape</p>
+          <h3 class="proj-name">Zoo Estate</h3>
+          <p class="proj-loc">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Enugu State, Nigeria
+          </p>
+        </div>
+        <div class="proj-arrow" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </a>
+
+      <a href="https://www.bluelinkventuresltd.com/projects/stone-house" class="proj-card reveal" style="transition-delay:0.12s" aria-label="Stone House — Enugu State">
+        <img src="https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=800&q=80"
+             alt="Stone House landscape and pool — [REPLACE WITH BLUELINK ASSET]" loading="lazy">
+        <div class="proj-overlay"></div>
+        <div class="proj-info">
+          <p class="proj-tag">Residential · Pool &amp; Deck · Planting</p>
+          <h3 class="proj-name">Stone House</h3>
+          <p class="proj-loc">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Enugu State, Nigeria
+          </p>
+        </div>
+        <div class="proj-arrow" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </a>
+
+      <a href="https://www.bluelinkventuresltd.com/projects/agulu-villa" class="proj-card reveal" style="transition-delay:0.24s" aria-label="Agulu Villa — Anambra State">
+        <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=800&q=80"
+             alt="Agulu Villa garden grounds — [REPLACE WITH BLUELINK ASSET]" loading="lazy">
+        <div class="proj-overlay"></div>
+        <div class="proj-info">
+          <p class="proj-tag">Residential · Terraced Garden · Pathways</p>
+          <h3 class="proj-name">Agulu Villa</h3>
+          <p class="proj-loc">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Anambra State, Nigeria
+          </p>
+        </div>
+        <div class="proj-arrow" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     CTA BAND
+════════════════════════════════════════════ -->
+<section id="cta-band" aria-label="Contact Bluelink for landscape services">
+  <div class="cta-inner reveal">
+    <h2>Begin Your Outdoor Transformation</h2>
+    <p>
+      Speak directly with Bluelink's landscape team. We design, build, and maintain outdoor environments across Nigeria — from intimate garden terraces to large estate grounds in Enugu, Abuja, and beyond.
+    </p>
+    <div class="cta-btns">
+      <a href="https://www.bluelinkventuresltd.com/contact" class="btn-cta-w">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.58 3.44 2 2 0 0 1 3.55 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 5.55 5.55l.96-1.84a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        Request a Consultation
+      </a>
+      <a href="https://wa.me/2347065310968?text=Hello%20Bluelink%20Ventures%2C%20I%20am%20enquiring%20about%20Landscape%20Design"
+         class="btn-cta-wa" target="_blank" rel="noopener noreferrer" aria-label="Contact Bluelink Landscape on WhatsApp">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+        WhatsApp Us
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<footer role="contentinfo">
+  <div class="footer-row">
+    <div class="footer-brand">
+      <h3>Bluelink Ventures Ltd</h3>
+      <p>"Linking growth from ground up" — landscape design, construction, and grounds care since 1990.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <a href="#services">Landscape Design</a>
+      <a href="https://www.bluelinkventuresltd.com/our-services/architectural-design-construction">Architectural Design</a>
+      <a href="https://www.bluelinkventuresltd.com/our-services/real-estate">Real Estate</a>
+      <a href="https://www.bluelinkventuresltd.com/our-services">View All Services</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <p>+234 706 531 0968</p>
+      <p>bluelinkventuresltd@gmail.com</p>
+      <p>Plot 244 Abakaliki Road Layout,<br>Area A, Enugu State</p>
+      <p>633 David Jewibewon Crescent,<br>Apo Legislative Quarters, Abuja FCT</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 Bluelink Ventures Ltd. All rights reserved.</p>
+    <a href="https://www.bluelinkventuresltd.com" target="_blank" rel="noopener noreferrer">bluelinkventuresltd.com ↗</a>
+    <span style="font-size:11px;color:rgba(255,255,255,0.22)">SubSite #4 of 10 — Landscape Design &amp; Construction</span>
+  </div>
+</footer>
+
+
+<!-- ════════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════════ -->
+<script>
+/* ═══════════════════════════════════════════
+   1. CONTENT DATA
+═══════════════════════════════════════════ */
+const SERVICES = [
+  {
+    title: 'Consultancy & Design Services',
+    desc:  'Landscape design and 3D visualisation — planning how your outdoor space will look and function before a single sod is turned.',
+    icon:  'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',
+  },
+  {
+    title: 'Soft Landscaping',
+    desc:  'Planting design and installation — turfing, beds, shrubs, perennials, and specimen trees selected for Nigeria\'s tropical climate.',
+    icon:  'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+  },
+  {
+    title: 'Hard Landscaping',
+    desc:  'Walkways, patios, pathways, retaining walls, driveways, decking, and fencing — permanent structures that define and frame the landscape.',
+    icon:  'M3 21h18 M3 10h18 M5 6l7-3 7 3 M4 10v11 M20 10v11 M8 14v3 M12 14v3 M16 14v3',
+  },
+  {
+    title: 'Lawn Care & Garden Maintenance',
+    desc:  'Mowing, edging, weed control, hedge trimming, and tree work — regular maintenance programmes that keep private gardens in premium condition.',
+    icon:  'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2 M9 5a2 2 0 0 1 4 0 2 2 0 0 1-4 0 M12 12v4 M10 14h4',
+  },
+  {
+    title: 'Grounds Maintenance & Management',
+    desc:  'Litter and leaf clearance, surface cleaning, sports pitch maintenance, and comprehensive tree care for estates, institutions, and commercial grounds.',
+    icon:  'M3 3h18v18H3z M12 8v8 M8 12h8',
+  },
+  {
+    title: 'Drainage, Site Preparation & Groundwork',
+    desc:  'Site preparation, topsoil management, drainage system installation, and all groundwork required when introducing new landscape features to a site.',
+    icon:  'M12 22V12 M4.93 4.93l4.24 4.24 M19.07 4.93l-4.24 4.24 M2 12h4 M18 12h4 M6.34 17.66l-1.41 1.41 M19.07 19.07l-1.41-1.41',
+  },
+];
+
+// Gallery row 1
+const GALLERY_IMAGES = [
+  { url:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&q=75', cap:'Garden Design' },
+  { url:'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=700&q=75', cap:'Pathways' },
+  { url:'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=700&q=75', cap:'Pool & Deck' },
+  { url:'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=700&q=75', cap:'Soft Landscaping' },
+  { url:'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=700&q=75', cap:'Tree Canopy' },
+  { url:'https://images.unsplash.com/photo-1566041510639-8d95a2490bfb?w=700&q=75', cap:'Tropical Garden' },
+  { url:'https://images.unsplash.com/photo-1504701954957-2010ec3bcec1?w=700&q=75', cap:'Estate Grounds' },
+  { url:'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=700&q=75', cap:'Lawn Care' },
+  { url:'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=700&q=75', cap:'Residential Garden' },
+  { url:'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=700&q=75', cap:'Hardscape' },
+];
+
+// Gallery row 2
+const GALLERY_IMAGES_2 = [
+  { url:'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=700&q=75', cap:'Modern Villa Grounds' },
+  { url:'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=700&q=75', cap:'Luxury Residence' },
+  { url:'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=700&q=75', cap:'Terraced Garden' },
+  { url:'https://images.unsplash.com/photo-1563459802257-2a97df940f11?w=700&q=75', cap:'Lush Planting' },
+  { url:'https://images.unsplash.com/photo-1589327839748-fc28b04f7b47?w=700&q=75', cap:'Garden Beds' },
+  { url:'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=700&q=75', cap:'Open Grounds' },
+  { url:'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=700&q=75', cap:'Contemporary Build' },
+  { url:'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=700&q=75', cap:'Landscape Development' },
+  { url:'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=700&q=75', cap:'Retaining Walls' },
+  { url:'https://images.unsplash.com/photo-1527576539890-dfa815648363?w=700&q=75', cap:'Garden Structure' },
+];
+
+// Slow pan strip
+const PAN_IMAGES = [
+  { url:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=840&q=80',  label:'Zoo Estate — Enugu State' },
+  { url:'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=840&q=80', label:'Stone House — Enugu State' },
+  { url:'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=840&q=80',  label:'Agulu Villa — Anambra State' },
+  { url:'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=840&q=80',  label:'[REPLACE WITH BLUELINK ASSET]' },
+  { url:'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=840&q=80',  label:'[REPLACE WITH BLUELINK ASSET]' },
+  { url:'https://images.unsplash.com/photo-1504701954957-2010ec3bcec1?w=840&q=80',  label:'[REPLACE WITH BLUELINK ASSET]' },
+  { url:'https://images.unsplash.com/photo-1566041510639-8d95a2490bfb?w=840&q=80',  label:'[REPLACE WITH BLUELINK ASSET]' },
+  { url:'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=840&q=80',  label:'[REPLACE WITH BLUELINK ASSET]' },
+];
+
+const TAGLINE_TEXT = 'From soft planting beds to stone pathways — shaping outdoor environments across Nigeria since 1990.';
+
+/* ═══════════════════════════════════════════
+   2. KEN BURNS SLIDESHOW (5 slides)
+═══════════════════════════════════════════ */
+(function kbSlideshow() {
+  const slides = document.querySelectorAll('.kb-slide');
+  let cur = 0;
+  setInterval(() => {
+    slides[cur].classList.remove('active');
+    cur = (cur + 1) % slides.length;
+    slides[cur].classList.add('active');
+  }, 6500);
+})();
+
+/* ═══════════════════════════════════════════
+   3. HERO TYPEWRITER & WORD REVEAL
+═══════════════════════════════════════════ */
+(function heroReveal() {
+  setTimeout(() => document.getElementById('ey').classList.add('in'), 200);
+
+  const words = document.querySelectorAll('.hero-h1 .word');
+  words.forEach((w, i) => {
+    setTimeout(() => w.classList.add('in'), 380 + i * 110);
+  });
+
+  const tagEl = document.getElementById('tagline');
+  setTimeout(() => {
+    tagEl.classList.add('in');
+    let i = 0;
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    cursor.setAttribute('aria-hidden','true');
+    const iv = setInterval(() => {
+      if (i < TAGLINE_TEXT.length) {
+        tagEl.textContent = TAGLINE_TEXT.slice(0, ++i);
+        tagEl.appendChild(cursor);
+      } else {
+        clearInterval(iv);
+        setTimeout(() => cursor.style.display = 'none', 2400);
+      }
+    }, 35);
+  }, 1400);
+
+  setTimeout(() => document.getElementById('hero-ctas').classList.add('in'), 1850);
+  setTimeout(() => document.getElementById('scue').classList.add('in'), 2400);
+})();
+
+/* ═══════════════════════════════════════════
+   4. SERVICES GRID — staggered reveal
+═══════════════════════════════════════════ */
+(function buildServicesGrid() {
+  const grid = document.getElementById('svc-grid');
+  SERVICES.forEach((s, i) => {
+    const card = document.createElement('article');
+    card.className = 'svc-card';
+    card.setAttribute('aria-label', s.title);
+    // stagger: 80–120ms per card
+    card.style.transitionDelay = `${i * 0.09}s`;
+    card.innerHTML = `
+      <span class="svc-num" aria-hidden="true">${String(i+1).padStart(2,'0')}</span>
+      <div class="svc-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="${s.icon}"/>
+        </svg>
+      </div>
+      <h3 class="svc-title">${s.title}</h3>
+      <p class="svc-desc">${s.desc}</p>`;
+    grid.appendChild(card);
+  });
+})();
+
+/* ═══════════════════════════════════════════
+   5. GALLERY TRACK (infinite auto-scroll)
+═══════════════════════════════════════════ */
+(function buildGallery() {
+  function fillTrack(id, arr) {
+    const track = document.getElementById(id);
+    if (!track) return;
+    [...arr, ...arr].forEach(img => {
+      const d = document.createElement('div');
+      d.className = 'gal-item';
+      d.innerHTML = `<img src="${img.url}" alt="${img.cap} — [REPLACE WITH BLUELINK ASSET]" loading="lazy">
+        <div class="gal-caption">${img.cap}</div>`;
+      track.appendChild(d);
+    });
+  }
+  fillTrack('gal-track',   GALLERY_IMAGES);
+  fillTrack('gal-track-2', GALLERY_IMAGES_2);
+})();
+
+/* ═══════════════════════════════════════════
+   6. SLOW PAN STRIP
+═══════════════════════════════════════════ */
+(function buildPanStrip() {
+  const track = document.getElementById('pan-track');
+  if (!track) return;
+  [...PAN_IMAGES, ...PAN_IMAGES].forEach(img => {
+    const d = document.createElement('div');
+    d.className = 'pan-item';
+    d.innerHTML = `<img src="${img.url}" alt="${img.label}" loading="lazy">
+      <div class="pan-overlay"></div>
+      <span class="pan-label">${img.label}</span>`;
+    track.appendChild(d);
+  });
+})();
+
+/* ═══════════════════════════════════════════
+   7. SCROLL REVEAL (Intersection Observer)
+═══════════════════════════════════════════ */
+(function scrollReveal() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('vis'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal, .svc-card, .proj-card').forEach(el => obs.observe(el));
+})();
+
+/* ═══════════════════════════════════════════
+   8. THREE.JS LANDSCAPE PARTICLE SYSTEM
+   Controlled gestures — calm & premium
+═══════════════════════════════════════════ */
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let particleSys = null;
+
+function loadThreeJs() {
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  s.onload = initParticles;
+  s.onerror = () => console.warn('[Bluelink] Three.js CDN unavailable');
+  document.head.appendChild(s);
+}
+
+function initParticles() {
+  if (!window.THREE || reducedMotion) return;
+
+  const canvas  = document.getElementById('particle-canvas');
+  const hero    = document.getElementById('hero');
+  const isMobile = window.innerWidth < 768;
+  // Spec: mobile = 40% reduction vs desktop (840 = 60% of 1400)
+  const COUNT   = isMobile ? 840 : 1400;
+
+  const scene    = new THREE.Scene();
+  const W = hero.clientWidth, H = hero.clientHeight;
+  const camera   = new THREE.PerspectiveCamera(58, W / H, 0.1, 800);
+  camera.position.z = 85;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !isMobile });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(W, H);
+  renderer.setClearColor(0x000000, 0);
+
+  const pos    = new Float32Array(COUNT * 3);
+  const tgtPos = new Float32Array(COUNT * 3);
+  const cols   = new Float32Array(COUNT * 3);
+
+  // Per-template colour palettes — landscape tones
+  // [soft-green, white, grey, navy]
+  const PALETTE = [
+    { c: [[0.91,0.96,0.91],[1.0,1.0,1.0],[0.29,0.33,0.39]], d: [0.50, 0.85] }, // 0 Rolling Hills
+    { c: [[1.0,1.0,1.0],[0.91,0.96,0.91],[0.50,0.55,0.60]], d: [0.42, 0.78] }, // 1 Garden Path
+    { c: [[0.76,0.88,0.76],[0.91,0.96,0.91],[1.0,1.0,1.0]], d: [0.48, 0.82] }, // 2 Tree Canopy
+    { c: [[0.04,0.18,0.43],[0.91,0.96,0.91],[1.0,1.0,1.0]], d: [0.36, 0.68] }, // 3 Terraced Greens
+    { c: [[1.0,1.0,1.0],[0.70,0.78,0.88],[0.04,0.18,0.43]], d: [0.46, 0.80] }, // 4 Water & Pool
+    { c: [[0.91,0.96,0.91],[1.0,1.0,1.0],[0.64,0.70,0.66]], d: [0.52, 0.84] }, // 5 Floral Border
+  ];
+
+  function applyTemplateColors(idx) {
+    const pal = PALETTE[idx];
+    for (let i = 0; i < COUNT; i++) {
+      const r = Math.random();
+      const ci = r < pal.d[0] ? 0 : r < pal.d[1] ? 1 : 2;
+      cols[i*3]   = pal.c[ci][0];
+      cols[i*3+1] = pal.c[ci][1];
+      cols[i*3+2] = pal.c[ci][2];
+    }
+    geo.attributes.color.needsUpdate = true;
+  }
+
+  // Start scattered
+  for (let i = 0; i < COUNT; i++) {
+    pos[i*3]   = (Math.random()-0.5)*110;
+    pos[i*3+1] = (Math.random()-0.5)*80;
+    pos[i*3+2] = (Math.random()-0.5)*40;
+    // Initial colours — soft green/white mix
+    const r = Math.random();
+    cols[i*3]   = r < 0.5 ? 0.91 : 1.0;
+    cols[i*3+1] = r < 0.5 ? 0.96 : 1.0;
+    cols[i*3+2] = r < 0.5 ? 0.91 : 1.0;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,  3));
+  geo.setAttribute('color',    new THREE.BufferAttribute(cols, 3));
+
+  const mat = new THREE.PointsMaterial({
+    size: isMobile ? 0.52 : 0.60,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.68,
+    sizeAttenuation: true,
+  });
+
+  const pts = new THREE.Points(geo, mat);
+  scene.add(pts);
+
+  // ─── Landscape Templates ─────────────────────
+  let currentTmpl = 0;
+  let expandFactor = 1.0;
+
+  /* Template 0: Rolling Hills — gentle sine-wave terrain bands */
+  function templateRollingHills() {
+    const bands = [
+      { y0:-18, amp:7, freq:0.12, phase:0,   cw:0.40 },
+      { y0: -2, amp:5, freq:0.09, phase:0.8, cw:0.75 },
+      { y0: 14, amp:4, freq:0.07, phase:1.6, cw:1.00 },
+    ];
+    for (let i = 0; i < COUNT; i++) {
+      const r = Math.random();
+      const bi = r < bands[0].cw ? 0 : r < bands[1].cw ? 1 : 2;
+      const b  = bands[bi];
+      const x  = (Math.random()-0.5)*106;
+      const y  = b.y0 + Math.sin(x*b.freq + b.phase)*b.amp + (Math.random()-0.5)*2.5;
+      tgtPos[i*3]   = x * expandFactor;
+      tgtPos[i*3+1] = y * expandFactor;
+      tgtPos[i*3+2] = (Math.random()-0.5)*2;
+    }
+  }
+
+  /* Template 1: Garden Path — S-curve path + flanking planting beds */
+  function templateGardenPath() {
+    const beds = [
+      {cx:-24,cy:-18,rx:9,ry:6}, {cx:-20,cy:4,rx:8,ry:5}, {cx:-26,cy:22,rx:10,ry:6},
+      {cx: 24,cy:-14,rx:8,ry:5}, {cx: 22,cy:8,rx:9,ry:6}, {cx: 22,cy:24,rx:8, ry:5},
+    ];
+    for (let i = 0; i < COUNT; i++) {
+      const r = Math.random();
+      let x, y;
+      if (r < 0.38) {
+        // On the S-curve path
+        const t  = Math.random();
+        const px = 22 * Math.sin(t * Math.PI);
+        const py = (t - 0.5) * 58;
+        x = px + (Math.random()-0.5)*2.2;
+        y = py + (Math.random()-0.5)*1.8;
+      } else {
+        // Planting bed cluster
+        const bd = beds[Math.floor(Math.random()*beds.length)];
+        const a  = Math.random()*Math.PI*2;
+        const rv = Math.sqrt(Math.random());
+        x = bd.cx + rv*bd.rx*Math.cos(a);
+        y = bd.cy + rv*bd.ry*Math.sin(a);
+      }
+      tgtPos[i*3]   = x * expandFactor;
+      tgtPos[i*3+1] = y * expandFactor;
+      tgtPos[i*3+2] = (Math.random()-0.5)*1.5;
+    }
+  }
+
+  /* Template 2: Tree Canopy — circular crowns + trunk lines */
+  function templateTreeCanopy() {
+    const trees = [
+      {cx:-34,cy:-3,cr:9, th:16},
+      {cx:-17,cy: 6,cr:11,th:18},
+      {cx: -1,cy:-5,cr:10,th:20},
+      {cx: 14,cy: 8,cr:8, th:14},
+      {cx: 29,cy: 1,cr:12,th:17},
+      {cx:-26,cy:18,cr:7, th:12},
+    ];
+    const areas = trees.map(t => t.cr*t.cr);
+    const totalA = areas.reduce((s,a)=>s+a,0);
+    const cumA = []; let ca = 0;
+    areas.forEach(a => { ca += a/totalA; cumA.push(ca); });
+
+    for (let i = 0; i < COUNT; i++) {
+      const r = Math.random();
+      let ti = 0;
+      while (ti < cumA.length-1 && r > cumA[ti]) ti++;
+      const tree = trees[ti];
+      let x, y;
+      if (Math.random() < 0.80) {
+        // Crown — uniform disk
+        const a  = Math.random()*Math.PI*2;
+        const rv = Math.sqrt(Math.random())*tree.cr;
+        x = tree.cx + Math.cos(a)*rv;
+        y = tree.cy + Math.sin(a)*rv*0.82;
+      } else {
+        // Trunk line
+        x = tree.cx + (Math.random()-0.5)*1.5;
+        y = tree.cy - tree.cr*0.5 - Math.random()*tree.th;
+      }
+      tgtPos[i*3]   = x * expandFactor;
+      tgtPos[i*3+1] = y * expandFactor;
+      tgtPos[i*3+2] = (Math.random()-0.5)*2;
+    }
+  }
+
+  /* Template 3: Terraced Greens — horizontal stepped bands (Agulu-style) */
+  function templateTerracedGreens() {
+    const terraces = [
+      {y:-25,w:76,wt:0.28}, {y:-13,w:62,wt:0.24},
+      {y:  0,w:48,wt:0.20}, {y: 13,w:34,wt:0.16},
+      {y: 25,w:22,wt:0.12},
+    ];
+    const cumW = []; let cw=0;
+    terraces.forEach(t => { cw+=t.wt; cumW.push(cw); });
+
+    for (let i = 0; i < COUNT; i++) {
+      const r = Math.random();
+      let ti=0;
+      while (ti < cumW.length-1 && r > cumW[ti]) ti++;
+      const ter = terraces[ti];
+      let x, y;
+      if (Math.random() < 0.86) {
+        // Terrace surface
+        x = (Math.random()-0.5)*ter.w;
+        y = ter.y + (Math.random()-0.5)*2;
+      } else {
+        // Step edge (retaining wall vertical)
+        const side = Math.random() < 0.5 ? -1 : 1;
+        x = side*ter.w*0.5 + (Math.random()-0.5)*0.5;
+        y = ter.y + (Math.random()-0.5)*11;
+      }
+      tgtPos[i*3]   = x * expandFactor;
+      tgtPos[i*3+1] = y * expandFactor;
+      tgtPos[i*3+2] = (Math.random()-0.5)*1.5;
+    }
+  }
+
+  /* Template 4: Water & Pool — elliptical pool, deck edge, ripple ring */
+  function templateWaterPool() {
+    const oA=42,oB=18, pA=33,pB=14, rA=23,rB=9;
+    for (let i = 0; i < COUNT; i++) {
+      const r = Math.random();
+      let x, y;
+      if (r < 0.36) {
+        // Pool edge
+        const a = Math.random()*Math.PI*2;
+        x = Math.cos(a)*pA + (Math.random()-0.5)*0.9;
+        y = Math.sin(a)*pB + (Math.random()-0.5)*0.9;
+      } else if (r < 0.66) {
+        // Outer deck
+        const a = Math.random()*Math.PI*2;
+        x = Math.cos(a)*oA + (Math.random()-0.5)*0.8;
+        y = Math.sin(a)*oB + (Math.random()-0.5)*0.8;
+      } else if (r < 0.82) {
+        // Inner ripple
+        const a = Math.random()*Math.PI*2;
+        x = Math.cos(a)*rA + (Math.random()-0.5)*0.7;
+        y = Math.sin(a)*rB + (Math.random()-0.5)*0.7;
+      } else {
+        // Deck surface scatter
+        const a  = Math.random()*Math.PI*2;
+        const ra = pA + Math.random()*(oA-pA);
+        const rb = pB + Math.random()*(oB-pB);
+        x = Math.cos(a)*ra;
+        y = Math.sin(a)*rb;
+      }
+      tgtPos[i*3]   = x * expandFactor;
+      tgtPos[i*3+1] = y * expandFactor;
+      tgtPos[i*3+2] = (Math.random()-0.5)*1.8;
+    }
+  }
+
+  /* Template 5: Floral Border — perimeter planting bed + shrub clusters */
+  function templateFloralBorder() {
+    const BW=46,BH=27,bw=5;
+    const shrubs = [
+      {cx:-BW,cy:-BH,r:7},{cx:BW,cy:-BH,r:7},{cx:-BW,cy:BH,r:7},{cx:BW,cy:BH,r:7},
+      {cx:0,cy:-BH,r:8},  {cx:0,cy:BH,r:8},
+      {cx:-BW,cy:0,r:6},  {cx:BW,cy:0,r:6},
+    ];
+    for (let i = 0; i < COUNT; i++) {
+      const r = Math.random();
+      let x, y;
+      if (r < 0.48) {
+        // Border perimeter
+        const side = Math.floor(Math.random()*4);
+        if (side===0) { x=(Math.random()-0.5)*BW*2; y=-BH+(Math.random()-0.5)*bw; }
+        else if(side===1) { x=(Math.random()-0.5)*BW*2; y=BH+(Math.random()-0.5)*bw; }
+        else if(side===2) { x=-BW+(Math.random()-0.5)*bw; y=(Math.random()-0.5)*BH*2; }
+        else              { x= BW+(Math.random()-0.5)*bw; y=(Math.random()-0.5)*BH*2; }
+      } else {
+        // Shrub cluster
+        const sh = shrubs[Math.floor(Math.random()*shrubs.length)];
+        const a  = Math.random()*Math.PI*2;
+        const rv = Math.sqrt(Math.random())*sh.r;
+        x = sh.cx + Math.cos(a)*rv;
+        y = sh.cy + Math.sin(a)*rv*0.85;
+      }
+      tgtPos[i*3]   = x * expandFactor;
+      tgtPos[i*3+1] = y * expandFactor;
+      tgtPos[i*3+2] = (Math.random()-0.5)*1.5;
+    }
+  }
+
+  const TEMPLATES = [
+    templateRollingHills,
+    templateGardenPath,
+    templateTreeCanopy,
+    templateTerracedGreens,
+    templateWaterPool,
+    templateFloralBorder,
+  ];
+
+  function setTemplate(idx) {
+    currentTmpl = ((idx % 6) + 6) % 6;
+    TEMPLATES[currentTmpl]();
+    applyTemplateColors(currentTmpl);
+    document.querySelectorAll('.t-dot').forEach((d,i) => {
+      d.classList.toggle('on', i===currentTmpl);
+      d.setAttribute('aria-selected', String(i===currentTmpl));
+      d.tabIndex = i===currentTmpl ? 0 : -1;
+    });
+  }
+  setTemplate(0);
+
+  // ─── CONTROLLED particleSys API ───────────────
+  // setExpand scales tgtPos proportionally — no TEMPLATES() rebuild each frame
+  particleSys = {
+    setTemplate,
+    setExpand: (f) => {
+      const newF = Math.max(0.35, Math.min(2.2, f)); // landscape range
+      const delta = newF - expandFactor;
+      if (Math.abs(delta) > 0.005) {
+        const scale = newF / Math.max(expandFactor, 0.01);
+        for (let i = 0; i < COUNT; i++) {
+          tgtPos[i*3]   *= scale;
+          tgtPos[i*3+1] *= scale;
+        }
+        expandFactor = newF;
+      }
+    },
+    nextTemplate: () => setTemplate(currentTmpl+1),
+    prevTemplate: () => setTemplate(currentTmpl-1),
+    currentTmpl:  () => currentTmpl,
+  };
+
+  // ─── Animation loop ──────────────────────────
+  let heroVisible = true;
+  const heroObs = new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; });
+  heroObs.observe(hero);
+
+  // CONTROLLED: slower lerp (≈0.8s to 80%), gentle drift
+  const LERP  = 0.035;
+  const DRIFT = 0.022;
+
+  function tick() {
+    requestAnimationFrame(tick);
+    if (!heroVisible) return;
+
+    const posArr = geo.attributes.position.array;
+    for (let i = 0; i < COUNT; i++) {
+      posArr[i*3]   += (tgtPos[i*3]   - posArr[i*3])   * LERP + (Math.random()-0.5)*DRIFT;
+      posArr[i*3+1] += (tgtPos[i*3+1] - posArr[i*3+1]) * LERP + (Math.random()-0.5)*DRIFT;
+      posArr[i*3+2] += (tgtPos[i*3+2] - posArr[i*3+2]) * LERP;
+    }
+    geo.attributes.position.needsUpdate = true;
+
+    // Ambient sway < 3% — gentle, premium
+    const t = Date.now() * 0.00016;
+    if (currentTmpl === 4) {
+      // Water & Pool: gentle rotation
+      pts.rotation.z += 0.0005;
+    } else {
+      // Slow sinusoidal sway
+      pts.rotation.y += (Math.sin(t) * 0.00025);
+      pts.rotation.z += (Math.sin(t * 0.6) * 0.00008);
+    }
+
+    renderer.render(scene, camera);
+  }
+  tick();
+
+  window.addEventListener('resize', () => {
+    const W2=hero.clientWidth, H2=hero.clientHeight;
+    renderer.setSize(W2, H2);
+    camera.aspect = W2/H2;
+    camera.updateProjectionMatrix();
+  });
+}
+
+// Lazy load Three.js after paint
+if (!reducedMotion) {
+  if (document.readyState === 'complete') loadThreeJs();
+  else window.addEventListener('load', loadThreeJs);
+}
+
+// ─── Template dot clicks ─────────────────────
+document.querySelectorAll('.t-dot').forEach(btn => {
+  btn.addEventListener('click', () => { if(particleSys) particleSys.setTemplate(+btn.dataset.t); });
+  btn.addEventListener('keydown', e => {
+    if (e.key==='ArrowRight') { e.preventDefault(); if(particleSys) particleSys.nextTemplate(); }
+    if (e.key==='ArrowLeft')  { e.preventDefault(); if(particleSys) particleSys.prevTemplate(); }
+  });
+});
+
+// ─── Mouse interaction (gentle) ─────────────
+(function mouseInteraction() {
+  const hero = document.getElementById('hero');
+  let isDragging=false, startX=0;
+
+  hero.addEventListener('mousemove', e => {
+    if (!particleSys) return;
+    const rx = (e.clientX/hero.clientWidth  - 0.5)*2;
+    const ry = (e.clientY/hero.clientHeight - 0.5)*2;
+    particleSys.setExpand(1 + Math.sqrt(rx*rx+ry*ry)*0.28); // gentler than architectural
+  });
+  hero.addEventListener('mouseleave', () => { if(particleSys) particleSys.setExpand(1); });
+
+  hero.addEventListener('mousedown', e => { isDragging=true; startX=e.clientX; });
+  window.addEventListener('mouseup', e => {
+    if (!isDragging) return;
+    isDragging=false;
+    const dx = e.clientX-startX;
+    if (Math.abs(dx)>70 && particleSys) { dx>0 ? particleSys.prevTemplate() : particleSys.nextTemplate(); }
+  });
+
+  let touchX=0;
+  hero.addEventListener('touchstart', e => { touchX=e.touches[0].clientX; }, { passive:true });
+  hero.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX-touchX;
+    if (Math.abs(dx)>70 && particleSys) { dx>0 ? particleSys.prevTemplate() : particleSys.nextTemplate(); }
+  });
+  hero.addEventListener('touchmove', e => {
+    if (!particleSys) return;
+    const t=e.touches[0];
+    const rx=(t.clientX/hero.clientWidth-0.5)*2;
+    const ry=(t.clientY/hero.clientHeight-0.5)*2;
+    particleSys.setExpand(1 + Math.sqrt(rx*rx+ry*ry)*0.30);
+  }, { passive:true });
+})();
+
+/* ═══════════════════════════════════════════
+   9. HAND TRACKING — CONTROLLED GESTURES
+   All limits stricter than architectural:
+   scroll max 220 | dead zone 0.22 | cooldown 45
+═══════════════════════════════════════════ */
+let handsLoaded = false;
+
+document.getElementById('cam-btn').addEventListener('click', async function() {
+  if (reducedMotion) {
+    document.getElementById('cam-label').textContent = 'Motion reduced — camera disabled';
+    return;
+  }
+  this.disabled = true;
+  this.textContent = 'Requesting camera…';
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode:'user', width:320, height:240 } });
+    const video  = document.getElementById('cam-video');
+    video.srcObject = stream;
+    await video.play();
+    document.getElementById('cam-label').textContent = 'Camera active — hand gestures enabled';
+    this.textContent = '● Camera On';
+    if (!handsLoaded) { handsLoaded=true; loadMediaPipe(video); }
+  } catch(err) {
+    document.getElementById('cam-label').textContent = 'Camera denied — using mouse mode';
+    this.textContent = 'Enable Camera Interaction';
+    this.disabled = false;
+  }
+});
+
+function loadMediaPipe(video) {
+  const label = document.getElementById('cam-label');
+  label.textContent = 'Loading model…';
+  function loadScript(src, ok, fail) {
+    const s = document.createElement('script');
+    s.src=src; s.crossOrigin='anonymous';
+    s.onload=ok; s.onerror=fail;
+    document.head.appendChild(s);
+  }
+  loadScript(
+    'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js',
+    () => loadScript(
+      'https://cdn.jsdelivr.net/npm/@tensorflow-models/handpose@0.1.0/dist/handpose.min.js',
+      () => initHandTracking(video),
+      () => { label.textContent = 'Handpose unavailable — using mouse mode'; }
+    ),
+    () => { label.textContent = 'TF.js unavailable — using mouse mode'; }
+  );
+}
+
+async function initHandTracking(video) {
+  if (!window.handpose || !window.tf) {
+    document.getElementById('cam-label').textContent = 'Model unavailable — using mouse mode';
+    return;
+  }
+
+  const label    = document.getElementById('cam-label');
+  const hint     = document.getElementById('gesture-hint');
+  const previewC = document.getElementById('hand-preview-canvas');
+  const pCtx     = previewC.getContext('2d');
+
+  label.textContent = 'Loading hand model…';
+  let model;
+  try {
+    model = await handpose.load({ maxContinuousChecks:13, detectionConfidence:0.8 });
+  } catch(e) {
+    label.textContent = 'Hand model failed — using mouse mode';
+    return;
+  }
+
+  label.textContent = 'Hand tracking active ✋';
+  previewC.classList.add('active');
+  hint.classList.add('active');
+
+  let prevWristNX = null;
+  let swipeCooldown = 0;
+  let spreadSmooth  = 0.18; // running average to reduce jitter
+
+  // CONTROLLED gesture constants
+  const SWIPE_THRESH = 0.12;  // higher than architectural (was 0.09)
+  const DEAD         = 0.22;  // wider dead zone (was 0.18)
+  const SCROLL_MAX   = 220;   // capped (was 420)
+  const PINCH_CD     = 45;    // longer cooldown (was 30)
+
+  const TIPS  = [4,8,12,16,20];
+  const BONES = [
+    [0,1],[1,2],[2,3],[3,4],
+    [0,5],[5,6],[6,7],[7,8],
+    [0,9],[9,10],[10,11],[11,12],
+    [0,13],[13,14],[14,15],[15,16],
+    [0,17],[17,18],[18,19],[19,20],
+  ];
+
+  function drawSkeleton(lm, W, H) {
+    pCtx.clearRect(0,0,previewC.width,previewC.height);
+    pCtx.save(); pCtx.scale(-1,1);
+    pCtx.drawImage(video,-previewC.width,0,previewC.width,previewC.height);
+    pCtx.restore();
+    pCtx.strokeStyle='rgba(255,255,255,0.52)'; pCtx.lineWidth=1.2;
+    BONES.forEach(([a,b]) => {
+      const ax=(1-lm[a][0]/W)*previewC.width, ay=(lm[a][1]/H)*previewC.height;
+      const bx=(1-lm[b][0]/W)*previewC.width, by=(lm[b][1]/H)*previewC.height;
+      pCtx.beginPath(); pCtx.moveTo(ax,ay); pCtx.lineTo(bx,by); pCtx.stroke();
+    });
+    lm.forEach((pt,i) => {
+      const x=(1-pt[0]/W)*previewC.width, y=(pt[1]/H)*previewC.height;
+      pCtx.beginPath(); pCtx.arc(x,y,TIPS.includes(i)?3.5:2,0,Math.PI*2);
+      pCtx.fillStyle=TIPS.includes(i)?'#ffffff':'rgba(255,255,255,0.6)';
+      pCtx.fill();
+    });
+  }
+
+  function setHint(text) { hint.textContent = text; }
+
+  async function detectLoop() {
+    if (video.readyState >= 2) {
+      const VW=video.videoWidth||320, VH=video.videoHeight||240;
+      previewC.width=160; previewC.height=Math.round(160*VH/VW);
+
+      let predictions;
+      try { predictions = await model.estimateHands(video); }
+      catch(e) { requestAnimationFrame(detectLoop); return; }
+
+      if (predictions.length > 0) {
+        const lm = predictions[0].landmarks;
+        drawSkeleton(lm, VW, VH);
+
+        const wristNX = lm[0][0]/VW;
+
+        // Spread with smoothing to reduce jitter
+        const rawSpread = TIPS.reduce((s,ti) => {
+          const dx=(lm[ti][0]-lm[0][0])/VW, dy=(lm[ti][1]-lm[0][1])/VH;
+          return s + Math.sqrt(dx*dx+dy*dy);
+        }, 0) / TIPS.length;
+        spreadSmooth = spreadSmooth*0.75 + rawSpread*0.25;
+        const spread = spreadSmooth;
+
+        // Pointing detection
+        const idxNX=(lm[8][0]-lm[0][0])/VW,  idxNY=(lm[8][1]-lm[0][1])/VH;
+        const midNX=(lm[12][0]-lm[0][0])/VW,  midNY=(lm[12][1]-lm[0][1])/VH;
+        const rngNX=(lm[16][0]-lm[0][0])/VW,  rngNY=(lm[16][1]-lm[0][1])/VH;
+        const indexDist  = Math.sqrt(idxNX*idxNX+idxNY*idxNY);
+        const middleDist = Math.sqrt(midNX*midNX+midNY*midNY);
+        const ringDist   = Math.sqrt(rngNX*rngNX+rngNY*rngNY);
+        const isPointing = indexDist>0.14 && indexDist>middleDist*1.25 && indexDist>ringDist*1.20;
+
+        if (isPointing) {
+          const fvX=lm[8][0]-lm[5][0], fvY=lm[8][1]-lm[5][1];
+          const fLen=Math.sqrt(fvX*fvX+fvY*fvY);
+          if (fLen > 15) {
+            const vertComp = fvY/fLen;
+            if (Math.abs(vertComp) > DEAD) {
+              const t = (Math.abs(vertComp)-DEAD)/(1-DEAD);
+              // CONTROLLED: cap at 220 (not 420)
+              const speed = Math.sign(vertComp) * Math.pow(t,0.55) * SCROLL_MAX;
+              window.scrollBy({ top:speed, behavior:'auto' });
+              const pct = Math.round(t*100);
+              if (vertComp < 0) setHint(`Gently up — ${pct}% scroll`);
+              else              setHint(`Drift down — ${pct}% scroll`);
+            } else {
+              setHint('☞ Tilt finger ↑↓ to scroll');
+            }
+          }
+          if (particleSys) particleSys.setExpand(1);
+
+        } else if (spread > 0.30) {
+          // CONTROLLED: higher threshold, gentler multiplier, max 2.2
+          if (particleSys) particleSys.setExpand(Math.min(2.2, 0.94 + spread*3.2));
+          setHint('Gentle open palm — expand');
+        } else if (spread < 0.10) {
+          // CONTROLLED: floor at 0.35
+          if (particleSys) particleSys.setExpand(0.35);
+          setHint('Soft fist — contract');
+        } else {
+          if (particleSys) particleSys.setExpand(1);
+          setHint('');
+        }
+
+        // Pinch → next template (cooldown 45 frames)
+        const ptx=(lm[4][0]-lm[8][0])/VW, pty=(lm[4][1]-lm[8][1])/VH;
+        const pinch=Math.sqrt(ptx*ptx+pty*pty);
+        if (pinch<0.04 && swipeCooldown===0) {
+          if (particleSys) particleSys.nextTemplate();
+          setHint('🤏 Pinch — cycle view');
+          swipeCooldown = PINCH_CD;
+        }
+
+        // Wrist swipe → cycle template
+        if (prevWristNX !== null) {
+          const vx = prevWristNX - wristNX;
+          if (Math.abs(vx) > SWIPE_THRESH && swipeCooldown===0) {
+            if (particleSys) { vx>0 ? particleSys.nextTemplate() : particleSys.prevTemplate(); }
+            setHint(vx>0 ? '→ Glide — next view' : '← Glide — previous view');
+            swipeCooldown = PINCH_CD;
+          }
+        }
+        prevWristNX = wristNX;
+
+      } else {
+        // No hand — rest state, gentle ambient
+        pCtx.clearRect(0,0,previewC.width,previewC.height);
+        pCtx.save(); pCtx.scale(-1,1);
+        pCtx.drawImage(video,-previewC.width,0,previewC.width,previewC.height);
+        pCtx.restore();
+        setHint('No hand detected');
+        spreadSmooth = 0.18;
+        prevWristNX  = null;
+      }
+    }
+    if (swipeCooldown>0) swipeCooldown--;
+    requestAnimationFrame(detectLoop);
+  }
+  detectLoop();
+}
+</script>
+<script src="js/particle-engine.js"></script>
+<script src="js/hand-gestures.js"></script>
+<script src="js/site-boot.js"></script>
+</body>
+</html>

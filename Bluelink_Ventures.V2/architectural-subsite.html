@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bluelink Ventures Ltd — Architectural Design & Construction. 35+ years delivering landmark residential, commercial, and institutional architecture across Nigeria and West Africa.">
+  <title>Architectural Design & Construction | Bluelink Ventures Ltd</title>
+  <!-- iframe-embed friendly: no X-Frame-Options restriction -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/bluelink-shared.css">
+
+  <style>
+    /* ═══════════════════════════════════════════
+       DESIGN TOKENS — Bluelink Colour Lock
+    ═══════════════════════════════════════════ */
+    :root {
+      --navy:        #0B2D6E;
+      --navy-mid:    #1a4096;
+      --navy-dark:   #071428;
+      --yellow:      #F5C518;
+      --yellow-light:#FFD84D;
+      --white:       #FFFFFF;
+      --grey-body:   #4B5563;
+      --grey-light:  #6B7280;
+      --grey-bg:     #F9FAFB;
+      --grey-border: #E5E7EB;
+      --black:       #0A0A0F;
+      --dark-grey:   #1F2937;
+      --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ═══════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--white);
+      color: var(--grey-body);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    button { font-family: inherit; }
+
+    /* ═══════════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════════ */
+    #hero {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      min-height: 580px;
+      overflow: hidden;
+      background: var(--black);
+    }
+
+    /* Ken Burns slides */
+    .kb-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 40%;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 1.8s ease;
+    }
+    .kb-slide.active {
+      opacity: 1;
+      animation: kb0 9s ease-in-out infinite alternate;
+    }
+    .kb-slide:nth-child(2).active { animation-name: kb1; }
+    .kb-slide:nth-child(3).active { animation-name: kb2; }
+    .kb-slide:nth-child(4).active { animation-name: kb3; }
+
+    @keyframes kb0 { from { transform: scale(1)    translate(0,0); }    to { transform: scale(1.08) translate(-1%,-0.5%); } }
+    @keyframes kb1 { from { transform: scale(1.06) translate(-0.5%,0); } to { transform: scale(1)    translate(0.5%,0.5%); } }
+    @keyframes kb2 { from { transform: scale(1)    translate(1%,0.5%); } to { transform: scale(1.07) translate(-0.5%,0); } }
+    @keyframes kb3 { from { transform: scale(1.05) translate(0,1%);    } to { transform: scale(1)    translate(-1%,-0.5%); } }
+
+    /* Overlay gradient */
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(7,29,74,0.78) 0%,
+        rgba(11,45,110,0.52) 45%,
+        rgba(17,24,39,0.68) 100%
+      );
+      z-index: 2;
+    }
+
+    /* Particle canvas */
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Back button */
+    #back-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px 9px 14px;
+      background: rgba(11, 45, 110, 0.82);
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    #back-btn:hover {
+      background: rgba(11, 45, 110, 1);
+      border-color: rgba(255,255,255,0.45);
+    }
+    #back-btn svg {
+      flex-shrink: 0;
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+    }
+
+    /* Hand preview canvas — small live feed in corner */
+    #hand-preview-canvas {
+      position: absolute;
+      top: 14px; left: 14px;
+      width: 160px; height: 120px;
+      z-index: 8;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 4px;
+      opacity: 0;
+      transition: opacity 0.5s;
+      pointer-events: none;
+      display: none;
+    }
+    #hand-preview-canvas.active { opacity: 1; display: block; }
+
+    /* Gesture hint badge */
+    #gesture-hint {
+      position: absolute;
+      top: 142px; left: 14px;
+      font-size: 10px;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 0.03em;
+      z-index: 8;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    #gesture-hint.active { opacity: 1; }
+
+    /* Hidden cam video */
+    #cam-video {
+      position: absolute;
+      width: 1px; height: 1px;
+      opacity: 0; pointer-events: none;
+    }
+
+    /* Hero content */
+    .hero-content {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 0 clamp(24px, 8vw, 120px) clamp(64px, 10vh, 110px);
+      max-width: 1400px;
+      margin: 0 auto;
+      left: 0; right: 0;
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.58);
+      margin-bottom: 18px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.9s 0.2s var(--ease-out), transform 0.9s 0.2s var(--ease-out);
+    }
+    .hero-eyebrow.in { opacity: 1; transform: none; }
+
+    .hero-h1 {
+      font-size: clamp(38px, 5.8vw, 80px);
+      font-weight: 800;
+      line-height: 1.07;
+      color: var(--white);
+      max-width: 820px;
+      margin-bottom: 22px;
+    }
+    .hero-h1 .word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(36px);
+      filter: blur(6px);
+      transition: opacity 0.65s var(--ease-out), transform 0.65s var(--ease-out), filter 0.65s var(--ease-out);
+    }
+    .hero-h1 .word.in { opacity: 1; transform: none; filter: none; }
+    .hero-h1 .since {
+      font-weight: 300;
+      color: rgba(255,255,255,0.48);
+      font-size: 0.62em;
+    }
+
+    /* Typewriter tagline */
+    .hero-tagline {
+      font-size: clamp(15px, 1.7vw, 19px);
+      font-weight: 300;
+      color: rgba(255,255,255,0.80);
+      max-width: 560px;
+      line-height: 1.65;
+      margin-bottom: 38px;
+      min-height: 1.65em;
+      opacity: 0;
+      transition: opacity 0.6s 1.3s;
+    }
+    .hero-tagline.in { opacity: 1; }
+    .hero-tagline .cursor {
+      display: inline-block;
+      width: 2px; height: 1.1em;
+      background: rgba(255,255,255,0.7);
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 0.9s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .hero-ctas {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.8s 1.8s var(--ease-out), transform 0.8s 1.8s var(--ease-out);
+    }
+    .hero-ctas.in { opacity: 1; transform: none; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 14px 28px;
+      background: var(--white);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 13.5px;
+      letter-spacing: 0.4px;
+      border: none;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.22s, transform 0.22s;
+    }
+    .btn-primary:hover { background: #dde4f0; transform: translateY(-2px); }
+    .btn-primary:focus-visible { outline: 3px solid rgba(255,255,255,0.8); outline-offset: 2px; }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 14px 28px;
+      background: transparent;
+      color: rgba(255,255,255,0.92);
+      font-weight: 600;
+      font-size: 13.5px;
+      letter-spacing: 0.4px;
+      border: 1.5px solid rgba(255,255,255,0.40);
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.22s, background 0.22s, transform 0.22s;
+    }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.07); transform: translateY(-2px); }
+    .btn-ghost:focus-visible { outline: 3px solid rgba(255,255,255,0.8); outline-offset: 2px; }
+
+    /* Camera consent */
+    #cam-ui {
+      position: absolute;
+      bottom: clamp(18px, 3.5vh, 38px);
+      right: clamp(20px, 3.5vw, 56px);
+      z-index: 6;
+    }
+    #cam-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      background: rgba(7,29,74,0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: rgba(255,255,255,0.88);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.22s;
+    }
+    #cam-btn:hover { background: rgba(7,29,74,0.95); }
+    #cam-btn:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+    #cam-label { font-size: 10.5px; color: rgba(255,255,255,0.45); margin-top: 5px; text-align: right; }
+
+    /* Template dots */
+    #t-dots {
+      position: absolute;
+      bottom: clamp(18px, 3.5vh, 38px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .t-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+      padding: 0;
+    }
+    .t-dot.on { background: white; transform: scale(1.55); }
+    .t-dot:focus-visible { outline: 2px solid white; }
+
+    /* Scroll cue */
+    .scroll-cue {
+      position: absolute;
+      bottom: clamp(18px, 3.5vh, 38px);
+      left: clamp(24px, 8vw, 120px);
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      opacity: 0;
+      transition: opacity 0.8s 2.3s;
+    }
+    .scroll-cue.in { opacity: 1; }
+    .scroll-cue span { font-size: 9.5px; font-weight: 600; letter-spacing: 2.5px; color: rgba(255,255,255,0.38); text-transform: uppercase; }
+    .scroll-line { width: 1px; height: 44px; background: linear-gradient(to bottom, rgba(255,255,255,0.55), rgba(255,255,255,0)); animation: sline 2.2s ease-in-out infinite; }
+    @keyframes sline { 0%,100%{opacity:0.4} 55%{opacity:1} }
+
+    /* ═══════════════════════════════════════════
+       TRUST STRIP
+    ═══════════════════════════════════════════ */
+    #trust-strip {
+      background: var(--navy);
+      padding: 30px clamp(24px, 8vw, 120px);
+    }
+    .trust-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px 0;
+    }
+    .trust-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      flex: 1 1 150px;
+    }
+    .trust-num {
+      font-size: clamp(26px, 2.8vw, 40px);
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1;
+      letter-spacing: -1px;
+    }
+    .trust-lbl {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.58);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .trust-sep {
+      width: 1px;
+      height: 50px;
+      background: rgba(255,255,255,0.18);
+      flex-shrink: 0;
+    }
+
+    /* ═══════════════════════════════════════════
+       SHARED SECTION STYLES
+    ═══════════════════════════════════════════ */
+    .sect-pad {
+      padding: clamp(64px, 9vh, 120px) clamp(24px, 8vw, 120px);
+    }
+    .inner { max-width: 1280px; margin: 0 auto; }
+
+    .sect-label {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--navy);
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 4px;
+      margin-bottom: 18px;
+    }
+    .sect-title {
+      font-size: clamp(28px, 3.5vw, 50px);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.12;
+      margin-bottom: 16px;
+    }
+    .sect-sub {
+      font-size: 15.5px;
+      color: var(--grey-light);
+      max-width: 580px;
+      line-height: 1.7;
+      margin-bottom: 52px;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      filter: blur(3px);
+      transition: opacity 0.75s var(--ease-out), transform 0.75s var(--ease-out), filter 0.75s var(--ease-out);
+    }
+    .reveal.vis { opacity: 1; transform: none; filter: none; }
+
+    /* ═══════════════════════════════════════════
+       SERVICES SECTION
+    ═══════════════════════════════════════════ */
+    #services {
+      background: var(--white);
+      padding: clamp(64px, 9vh, 120px) clamp(24px, 8vw, 120px);
+      position: relative;
+    }
+    /* Blueprint grid watermark behind services */
+    #services::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(11,45,110,0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(11,45,110,0.028) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 0;
+    }
+
+    .svc-card {
+      position: relative;
+      padding: 32px 28px 28px;
+      background: var(--white);
+      border: 1px solid var(--grey-border);
+      margin: -1px 0 0 -1px;
+      overflow: hidden;
+      transition: border-color 0.3s, box-shadow 0.35s;
+      opacity: 0;
+      transform: translateY(26px);
+      filter: blur(3px);
+      transition: opacity 0.65s var(--ease-out), transform 0.65s var(--ease-out), filter 0.65s var(--ease-out), border-color 0.3s, box-shadow 0.35s;
+    }
+    .svc-card.vis { opacity: 1; transform: none; filter: none; }
+    .svc-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      height: 3px; width: 0;
+      background: var(--navy);
+      transition: width 0.4s var(--ease-out);
+    }
+    .svc-card:hover::after { width: 100%; }
+    .svc-card:hover {
+      border-color: rgba(11,45,110,0.15);
+      box-shadow: 0 8px 36px rgba(11,45,110,0.10);
+      z-index: 1;
+    }
+
+    .svc-num {
+      position: absolute;
+      top: 20px; right: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(11,45,110,0.16);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+    }
+
+    .svc-icon {
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+    }
+    .svc-icon svg { width: 32px; height: 32px; color: var(--navy); }
+
+    .svc-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+    .svc-desc {
+      font-size: 12.5px;
+      color: var(--grey-light);
+      line-height: 1.65;
+    }
+
+    /* ═══════════════════════════════════════════
+       TECHNOLOGY BAND
+    ═══════════════════════════════════════════ */
+    #tech-band {
+      background: var(--grey-bg);
+      border-top: 1px solid var(--grey-border);
+      border-bottom: 1px solid var(--grey-border);
+      padding: clamp(64px, 9vh, 110px) clamp(24px, 8vw, 120px);
+    }
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 28px;
+      margin-top: 48px;
+    }
+    .tech-card {
+      padding: 40px 32px;
+      background: var(--white);
+      border-left: 4px solid var(--navy);
+      box-shadow: 0 2px 14px rgba(0,0,0,0.055);
+    }
+    .tech-icon-wrap {
+      width: 52px; height: 52px;
+      background: var(--navy);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .tech-icon-wrap svg { color: white; width: 26px; height: 26px; }
+    .tech-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+    .tech-card p {
+      font-size: 13.5px;
+      color: var(--grey-light);
+      line-height: 1.75;
+    }
+
+    /* ═══════════════════════════════════════════
+       MOSAIC FLOAT SECTION
+    ═══════════════════════════════════════════ */
+    #mosaic-band {
+      padding: clamp(56px, 7vh, 100px) clamp(24px, 8vw, 120px);
+      background: var(--black);
+      overflow: hidden;
+      position: relative;
+    }
+    #mosaic-band::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(11,45,110,0.22), transparent);
+      pointer-events: none;
+    }
+    .mosaic-head {
+      max-width: 1280px;
+      margin: 0 auto 48px;
+    }
+    .mosaic-head .sect-label { color: rgba(255,255,255,0.38); border-color: rgba(255,255,255,0.2); }
+    .mosaic-head .sect-title { color: var(--white); }
+    .mosaic-head .sect-sub   { color: rgba(255,255,255,0.46); margin-bottom: 0; }
+
+    .mosaic-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 260px 260px;
+      gap: 14px;
+    }
+
+    .mosaic-tile {
+      position: relative;
+      overflow: hidden;
+      display: block;
+    }
+    /* Big tile spans 2 rows */
+    .mosaic-tile.big { grid-row: 1 / 3; }
+
+    .mosaic-tile img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+      transition: transform 0.7s var(--ease-out);
+    }
+    /* Each tile gets its own gentle float animation */
+    .mosaic-tile:nth-child(1) img { animation: mFloat1 9s ease-in-out infinite; }
+    .mosaic-tile:nth-child(2) img { animation: mFloat2 11s ease-in-out infinite; }
+    .mosaic-tile:nth-child(3) img { animation: mFloat3 8.5s ease-in-out infinite; }
+    .mosaic-tile:nth-child(4) img { animation: mFloat4 12s ease-in-out infinite; }
+    .mosaic-tile:nth-child(5) img { animation: mFloat5 10s ease-in-out infinite; }
+
+    @keyframes mFloat1 { 0%,100%{transform:scale(1.06) translate(0,0)}    50%{transform:scale(1.09) translate(-0.8%,-0.6%)} }
+    @keyframes mFloat2 { 0%,100%{transform:scale(1.07) translate(0,0)}    50%{transform:scale(1.04) translate(0.6%,0.8%)}  }
+    @keyframes mFloat3 { 0%,100%{transform:scale(1.05) translate(-0.4%,0)} 50%{transform:scale(1.08) translate(0.4%,-0.7%)} }
+    @keyframes mFloat4 { 0%,100%{transform:scale(1.08) translate(0,0.4%)} 50%{transform:scale(1.05) translate(-0.6%,0)}    }
+    @keyframes mFloat5 { 0%,100%{transform:scale(1.06) translate(0.3%,0)} 50%{transform:scale(1.09) translate(-0.3%,0.6%)} }
+
+    .mosaic-tile:hover img { transform: scale(1.13) !important; animation-play-state: paused; }
+
+    .mosaic-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(7,29,74,0.38), rgba(17,24,39,0.22));
+      transition: background 0.4s;
+    }
+    .mosaic-tile:hover .mosaic-overlay { background: linear-gradient(135deg, rgba(7,29,74,0.18), rgba(17,24,39,0.05)); }
+
+    .mosaic-label {
+      position: absolute;
+      bottom: 16px; left: 18px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.72);
+      z-index: 2;
+    }
+    .mosaic-tile.big .mosaic-label { font-size: 13px; bottom: 22px; left: 22px; }
+
+    /* ═══════════════════════════════════════════
+       GALLERY (dual horizontal auto-scroll)
+    ═══════════════════════════════════════════ */
+    #gallery-band {
+      padding: clamp(56px, 7vh, 96px) 0;
+      overflow: hidden;
+      background: var(--grey-bg);
+      border-top: 1px solid var(--grey-border);
+    }
+    .gallery-head {
+      padding: 0 clamp(24px, 8vw, 120px);
+      max-width: 1280px;
+      margin: 0 auto 40px;
+    }
+    .gallery-runner {
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .gallery-track {
+      display: flex;
+      gap: 18px;
+      width: max-content;
+      animation: gallRun 44s linear infinite;
+    }
+    .gallery-track.rev {
+      animation: gallRunRev 38s linear infinite;
+    }
+    .gallery-track:hover { animation-play-state: paused; }
+    @keyframes gallRun    { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
+    @keyframes gallRunRev { from { transform: translateX(-50%); } to { transform: translateX(0); }    }
+
+    .gal-item {
+      flex-shrink: 0;
+      width: 340px;
+      height: 248px;
+      overflow: hidden;
+      position: relative;
+    }
+    .gal-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.55s var(--ease-out);
+    }
+    .gal-item:hover img { transform: scale(1.06); }
+    .gal-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 11px 15px;
+      background: linear-gradient(to top, rgba(7,29,74,0.82), transparent);
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.82);
+      letter-spacing: 0.4px;
+    }
+
+    /* ═══════════════════════════════════════════
+       FEATURED PROJECTS
+    ═══════════════════════════════════════════ */
+    #projects {
+      background: var(--black);
+      padding: clamp(64px, 9vh, 120px) clamp(24px, 8vw, 120px);
+    }
+    .projects-head .sect-title { color: var(--white); }
+    .projects-head .sect-label { color: rgba(255,255,255,0.42); border-color: rgba(255,255,255,0.25); }
+    .projects-head .sect-sub   { color: rgba(255,255,255,0.48); }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 22px;
+    }
+    .proj-card {
+      position: relative;
+      height: 380px;
+      overflow: hidden;
+      display: block;
+      text-decoration: none;
+    }
+    .proj-card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.65s var(--ease-out);
+    }
+    .proj-card:hover img { transform: scale(1.06); }
+    .proj-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(7,29,74,0.90) 0%, rgba(7,29,74,0.18) 55%, transparent 100%);
+      transition: background 0.4s;
+    }
+    .proj-card:hover .proj-overlay { background: linear-gradient(to top, rgba(7,29,74,0.96) 0%, rgba(7,29,74,0.40) 60%, rgba(7,29,74,0.06) 100%); }
+    .proj-info {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 28px;
+    }
+    .proj-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.48);
+      margin-bottom: 8px;
+    }
+    .proj-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: white;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .proj-loc {
+      font-size: 12.5px;
+      color: rgba(255,255,255,0.56);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .proj-arrow {
+      position: absolute;
+      top: 22px; right: 22px;
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.09);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.32s, transform 0.32s;
+    }
+    .proj-card:hover .proj-arrow { opacity: 1; transform: none; }
+    .proj-card:focus-visible { outline: 3px solid rgba(255,255,255,0.7); }
+
+    /* ═══════════════════════════════════════════
+       CTA BAND
+    ═══════════════════════════════════════════ */
+    #cta-band {
+      background: var(--navy);
+      padding: clamp(60px, 8vh, 108px) clamp(24px, 8vw, 120px);
+      text-align: center;
+    }
+    .cta-inner { max-width: 680px; margin: 0 auto; }
+    #cta-band h2 {
+      font-size: clamp(26px, 3vw, 42px);
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 18px;
+      line-height: 1.15;
+    }
+    #cta-band p {
+      font-size: 15.5px;
+      color: rgba(255,255,255,0.68);
+      line-height: 1.68;
+      margin-bottom: 36px;
+    }
+    .cta-btns {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-cta-w {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 16px 32px;
+      background: var(--white);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      transition: background 0.22s, transform 0.22s;
+    }
+    .btn-cta-w:hover { background: #dde4f0; transform: translateY(-2px); }
+    .btn-cta-wa {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 32px;
+      background: transparent;
+      color: var(--white);
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      border: 1.5px solid rgba(255,255,255,0.40);
+      transition: background 0.22s, border-color 0.22s, transform 0.22s;
+    }
+    .btn-cta-wa:hover { background: rgba(255,255,255,0.09); border-color: white; transform: translateY(-2px); }
+
+    /* ═══════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════ */
+    footer {
+      background: var(--dark-grey);
+      padding: 52px clamp(24px, 8vw, 120px) 32px;
+    }
+    .footer-row {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 36px;
+      justify-content: space-between;
+      padding-bottom: 36px;
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+    }
+    .footer-brand h3 { font-size: 16px; font-weight: 700; color: white; margin-bottom: 8px; }
+    .footer-brand p { font-size: 13px; color: rgba(255,255,255,0.42); max-width: 240px; line-height: 1.65; }
+
+    .footer-col h4 {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 14px;
+    }
+    .footer-col a, .footer-col p {
+      display: block;
+      font-size: 13.5px;
+      color: rgba(255,255,255,0.6);
+      text-decoration: none;
+      margin-bottom: 8px;
+      line-height: 1.55;
+      transition: color 0.2s;
+    }
+    .footer-col a:hover { color: white; }
+
+    .footer-bottom {
+      max-width: 1280px;
+      margin: 24px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-bottom p, .footer-bottom a { font-size: 11.5px; color: rgba(255,255,255,0.3); text-decoration: none; }
+    .footer-bottom a:hover { color: rgba(255,255,255,0.6); }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════ */
+    @media (max-width: 768px) {
+      .trust-sep { display: none; }
+      .trust-inner { gap: 20px; justify-content: center; }
+      .trust-item { flex: 0 0 42%; }
+      .hero-content { padding-bottom: 80px; }
+      #cam-ui { top: 14px; bottom: auto; }
+      .scroll-cue { display: none; }
+    }
+    @media (max-width: 480px) {
+      .hero-h1 { font-size: 32px; }
+      .services-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ═══════════════════════════════════════════
+       REDUCED MOTION
+    ═══════════════════════════════════════════ */
+    @media (prefers-reduced-motion: reduce) {
+      .kb-slide { animation: none !important; }
+      .gallery-track { animation: none !important; }
+      .mosaic-tile img { animation: none !important; }
+      .hero-h1 .word, .reveal, .svc-card { transition: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+      .hero-eyebrow, .hero-tagline, .hero-ctas, .scroll-cue { transition: none !important; opacity: 1 !important; transform: none !important; }
+      .scroll-line { animation: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Back button — fixed top-left, visible across all sections -->
+<a id="back-btn" href="index.html" aria-label="Back to all Bluelink services">
+  <svg viewBox="0 0 14 14" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M9 1L3 7l6 6"/>
+  </svg>
+  Back
+</a>
+
+<!-- ════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════ -->
+<section id="hero" role="banner" aria-label="Bluelink Ventures — Architectural Design & Construction">
+
+  <!-- Ken Burns Slides — [REPLACE WITH BLUELINK ASSETS] -->
+  <div class="kb-slide active" style="background-image:url('https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1920&q=80')" role="img" aria-label="Architectural design concept — placeholder, replace with Bluelink asset"></div>
+  <div class="kb-slide"        style="background-image:url('https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1920&q=80')" role="img" aria-label="Modern building exterior — placeholder"></div>
+  <div class="kb-slide"        style="background-image:url('https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1920&q=80')" role="img" aria-label="Architecture detail — placeholder"></div>
+  <div class="kb-slide"        style="background-image:url('https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1920&q=80')" role="img" aria-label="Large-scale public building — placeholder"></div>
+
+  <div class="hero-overlay" aria-hidden="true"></div>
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+  <video id="cam-video" playsinline muted aria-hidden="true"></video>
+  <canvas id="hand-preview-canvas" aria-hidden="true"></canvas>
+  <div id="gesture-hint" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Main copy -->
+  <div class="hero-content">
+    <p class="hero-eyebrow" id="ey">Bluelink Ventures Ltd &nbsp;·&nbsp; Nigeria Since 1990</p>
+
+    <h1 class="hero-h1" id="h1-el" aria-label="Architectural Design & Construction — Nigeria Since 1990">
+      <span class="word">Architectural</span>&nbsp;<span class="word">Design</span>&nbsp;<span class="word">&amp;</span>&nbsp;<span class="word">Construction</span><br>
+      <span class="word since">Nigeria&nbsp;Since&nbsp;1990</span>
+    </h1>
+
+    <p class="hero-tagline" id="tagline" aria-live="polite"></p>
+
+    <div class="hero-ctas" id="hero-ctas">
+      <a href="#services" class="btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        Explore Services
+      </a>
+      <a href="#cta-band" class="btn-ghost">
+        Request a Consultation
+      </a>
+    </div>
+  </div>
+
+  <!-- Camera toggle -->
+  <div id="cam-ui">
+    <button id="cam-btn" aria-label="Enable camera for interactive hand-gesture particle control">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      Enable Camera Interaction
+    </button>
+    <p id="cam-label">☝️ Point up/down · ✋ Palm · ✊ Fist · 🤏 Pinch</p>
+  </div>
+
+  <!-- Particle template selector -->
+  <div id="t-dots" role="tablist" aria-label="Particle template selector">
+    <button class="t-dot on" role="tab" aria-selected="true"  aria-label="Blueprint Grid"         data-t="0" tabindex="0"></button>
+    <button class="t-dot"    role="tab" aria-selected="false" aria-label="Building Silhouette"     data-t="1" tabindex="-1"></button>
+    <button class="t-dot"    role="tab" aria-selected="false" aria-label="BIM Point Cloud"         data-t="2" tabindex="-1"></button>
+    <button class="t-dot"    role="tab" aria-selected="false" aria-label="Rotunda Footprint"       data-t="3" tabindex="-1"></button>
+    <button class="t-dot"    role="tab" aria-selected="false" aria-label="Construction Spark"      data-t="4" tabindex="-1"></button>
+    <button class="t-dot"    role="tab" aria-selected="false" aria-label="VR Wireframe Cube"       data-t="5" tabindex="-1"></button>
+  </div>
+
+  <!-- Scroll cue -->
+  <div class="scroll-cue" id="scue">
+    <div class="scroll-line" aria-hidden="true"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     TRUST STRIP
+════════════════════════════════════════════ -->
+<div id="trust-strip" role="complementary" aria-label="Key facts">
+  <div class="trust-inner">
+    <div class="trust-item">
+      <span class="trust-num">35+</span>
+      <span class="trust-lbl">Years in Practice</span>
+    </div>
+    <div class="trust-sep" aria-hidden="true"></div>
+    <div class="trust-item">
+      <span class="trust-num">16</span>
+      <span class="trust-lbl">Service Specialisations</span>
+    </div>
+    <div class="trust-sep" aria-hidden="true"></div>
+    <div class="trust-item">
+      <span class="trust-num">100+</span>
+      <span class="trust-lbl">Projects Delivered</span>
+    </div>
+    <div class="trust-sep" aria-hidden="true"></div>
+    <div class="trust-item">
+      <span class="trust-num">2</span>
+      <span class="trust-lbl">Offices: Enugu &amp; Abuja</span>
+    </div>
+    <div class="trust-sep" aria-hidden="true"></div>
+    <div class="trust-item">
+      <span class="trust-num" style="font-size:clamp(16px,1.8vw,22px);letter-spacing:0">End-to-End</span>
+      <span class="trust-lbl">Design Through Delivery</span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     SERVICES
+════════════════════════════════════════════ -->
+<section id="services" aria-label="All 16 architectural sub-services">
+  <div class="inner">
+    <div class="reveal">
+      <span class="sect-label">What We Deliver</span>
+      <h2 class="sect-title">Our 16 Specialisations</h2>
+      <p class="sect-sub">From the first concept sketch to site handover — sixteen disciplines under one integrated practice serving clients across Nigeria and West Africa.</p>
+    </div>
+    <div class="services-grid" id="svc-grid" aria-label="Services grid"></div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     TECHNOLOGY BAND
+════════════════════════════════════════════ -->
+<section id="tech-band" aria-label="Technology capabilities">
+  <div class="inner">
+    <div class="reveal">
+      <span class="sect-label">Technology &amp; Process</span>
+      <h2 class="sect-title">Built on Modern Practice</h2>
+      <p class="sect-sub">We embed advanced digital tools at every stage so every client sees their project before the first sod is turned.</p>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-card reveal" style="transition-delay:0.05s">
+        <div class="tech-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <h3>Building Information Modeling</h3>
+        <p>Full BIM workflows from LOD 100 to LOD 400 — coordinated multi-discipline models for structural, MEP, and architectural packages, catching clashes before work begins on site.</p>
+      </div>
+      <div class="tech-card reveal" style="transition-delay:0.13s">
+        <div class="tech-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M5 7l4 4 4-4 4 4"/></svg>
+        </div>
+        <h3>3D Visualisation &amp; Virtual Reality</h3>
+        <p>Photo-realistic renders and immersive VR walkthroughs deliver client confidence before construction commences — reducing change orders and shortening approval cycles across Nigeria's planning landscape.</p>
+      </div>
+      <div class="tech-card reveal" style="transition-delay:0.21s">
+        <div class="tech-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+        </div>
+        <h3>Sustainable &amp; Smart Integration</h3>
+        <p>Passive design strategies, solar-ready building envelopes, and smart home automation embedded in the architecture — not retrofitted — for lower lifecycle costs across West Africa's tropical climate zones.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     MOSAIC FLOAT SECTION
+════════════════════════════════════════════ -->
+<section id="mosaic-band" aria-label="Project image mosaic">
+  <div class="mosaic-head reveal">
+    <span class="sect-label">Built Across Nigeria</span>
+    <h2 class="sect-title">Every Project, a Landmark</h2>
+    <p class="sect-sub">From residential villas to institutional campuses — each commission shapes the communities it serves.</p>
+  </div>
+  <div class="mosaic-grid reveal" aria-hidden="true">
+    <!-- Big tile — col 1, rows 1–2 -->
+    <div class="mosaic-tile big">
+      <img src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=900&q=80"
+           alt="Institutional architecture — placeholder [REPLACE WITH BLUELINK ASSET]" loading="lazy">
+      <div class="mosaic-overlay"></div>
+      <span class="mosaic-label">Institutional</span>
+    </div>
+    <!-- Top-right tiles -->
+    <div class="mosaic-tile">
+      <img src="https://images.unsplash.com/photo-1448630360428-65456885c650?w=700&q=80"
+           alt="Luxury residential — placeholder [REPLACE WITH BLUELINK ASSET]" loading="lazy">
+      <div class="mosaic-overlay"></div>
+      <span class="mosaic-label">Residential</span>
+    </div>
+    <div class="mosaic-tile">
+      <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=700&q=80"
+           alt="Architectural detail — placeholder [REPLACE WITH BLUELINK ASSET]" loading="lazy">
+      <div class="mosaic-overlay"></div>
+      <span class="mosaic-label">Detail</span>
+    </div>
+    <!-- Bottom-right tiles -->
+    <div class="mosaic-tile">
+      <img src="https://images.unsplash.com/photo-1527576539890-dfa815648363?w=700&q=80"
+           alt="Building facade — placeholder [REPLACE WITH BLUELINK ASSET]" loading="lazy">
+      <div class="mosaic-overlay"></div>
+      <span class="mosaic-label">Facade</span>
+    </div>
+    <div class="mosaic-tile">
+      <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=700&q=80"
+           alt="Heritage villa — placeholder [REPLACE WITH BLUELINK ASSET]" loading="lazy">
+      <div class="mosaic-overlay"></div>
+      <span class="mosaic-label">Heritage</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     IMAGE GALLERY (dual auto-scroll rows)
+════════════════════════════════════════════ -->
+<section id="gallery-band" aria-label="Project imagery gallery">
+  <div class="gallery-head reveal">
+    <span class="sect-label">Our Work</span>
+    <h2 class="sect-title">Across Nigeria &amp; West Africa</h2>
+  </div>
+  <!-- Row 1 — left to right -->
+  <div class="gallery-runner">
+    <div class="gallery-track" id="gal-track" aria-hidden="true"></div>
+  </div>
+  <!-- Row 2 — right to left (reverse) -->
+  <div class="gallery-runner">
+    <div class="gallery-track rev" id="gal-track-2" aria-hidden="true"></div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     FEATURED PROJECTS
+════════════════════════════════════════════ -->
+<section id="projects" aria-label="Featured projects">
+  <div class="inner">
+    <div class="projects-head reveal">
+      <span class="sect-label">Featured Projects</span>
+      <h2 class="sect-title">Landmark Commissions</h2>
+      <p class="sect-sub">A selection of Bluelink's current and recently completed design commissions across Nigeria.</p>
+    </div>
+    <div class="projects-grid">
+
+      <a href="#" class="proj-card reveal" aria-label="FAAN Aviation Architecture — F.C.T Abuja">
+        <img src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=800&q=80"
+             alt="FAAN Aviation Architecture proposed campus — placeholder image [REPLACE WITH BLUELINK ASSET]" loading="lazy">
+        <div class="proj-overlay"></div>
+        <div class="proj-info">
+          <p class="proj-tag">Institutional · Aviation</p>
+          <h3 class="proj-name">FAAN Aviation Architecture</h3>
+          <p class="proj-loc">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            F.C.T Abuja, Nigeria
+          </p>
+        </div>
+        <div class="proj-arrow" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </a>
+
+      <a href="#" class="proj-card reveal" style="transition-delay:0.12s" aria-label="Stone House — Enugu State">
+        <img src="https://images.unsplash.com/photo-1448630360428-65456885c650?w=800&q=80"
+             alt="Stone House luxury residential design — placeholder image [REPLACE WITH BLUELINK ASSET]" loading="lazy">
+        <div class="proj-overlay"></div>
+        <div class="proj-info">
+          <p class="proj-tag">Residential · Luxury</p>
+          <h3 class="proj-name">Stone House</h3>
+          <p class="proj-loc">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Enugu State, Nigeria
+          </p>
+        </div>
+        <div class="proj-arrow" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </a>
+
+      <a href="#" class="proj-card reveal" style="transition-delay:0.24s" aria-label="Agulu Villa — Anambra State">
+        <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80"
+             alt="Agulu Villa luxury residence — placeholder image [REPLACE WITH BLUELINK ASSET]" loading="lazy">
+        <div class="proj-overlay"></div>
+        <div class="proj-info">
+          <p class="proj-tag">Residential · Heritage</p>
+          <h3 class="proj-name">Agulu Villa</h3>
+          <p class="proj-loc">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Anambra State, Nigeria
+          </p>
+        </div>
+        <div class="proj-arrow" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     CTA BAND
+════════════════════════════════════════════ -->
+<section id="cta-band" aria-label="Request a consultation">
+  <div class="cta-inner reveal">
+    <h2>Commission Your Next Landmark Project</h2>
+    <p>
+      Speak directly with Bluelink's design and construction team. We work across all 36 states and the FCT, with principal offices in Enugu and Abuja serving clients from concept to keys-in-hand.
+    </p>
+    <div class="cta-btns">
+      <a href="https://www.bluelinkventuresltd.com/contact" class="btn-cta-w">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.58 3.44 2 2 0 0 1 3.55 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 5.55 5.55l.96-1.84a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        Request a Consultation
+      </a>
+      <a href="https://wa.me/2347065310968?text=Hello%20Bluelink%2C%20I%20would%20like%20to%20discuss%20an%20Architectural%20Design%20%26%20Construction%20project."
+         class="btn-cta-wa" target="_blank" rel="noopener noreferrer" aria-label="Contact Bluelink on WhatsApp">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+        WhatsApp Us
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<footer role="contentinfo">
+  <div class="footer-row">
+    <div class="footer-brand">
+      <h3>Bluelink Ventures Ltd</h3>
+      <p>"Linking growth from ground up" — architectural design, construction, and integrated services since 1990.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <a href="#services">Architectural Design</a>
+      <a href="https://www.bluelinkventuresltd.com/our-services/home-automation">Home Automation</a>
+      <a href="https://www.bluelinkventuresltd.com/our-services/real-estate">Real Estate</a>
+      <a href="https://www.bluelinkventuresltd.com/our-services">View All Services</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <p>+234 706 531 0968</p>
+      <p>bluelinkventuresltd@gmail.com</p>
+      <p>Plot 244 Abakaliki Road Layout,<br>Area A, Enugu State</p>
+      <p>633 David Jewibewon Crescent,<br>Apo Legislative Quarters, Abuja FCT</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 Bluelink Ventures Ltd. All rights reserved.</p>
+    <a href="https://www.bluelinkventuresltd.com" target="_blank" rel="noopener noreferrer">bluelinkventuresltd.com ↗</a>
+    <span style="font-size:11px;color:rgba(255,255,255,0.22)">SubSite #1 of 10 — Architectural Design & Construction</span>
+  </div>
+</footer>
+
+
+<!-- ════════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════════ -->
+<script>
+/* ═══════════════════════════════════════════
+   1. DATA — 16 Services & Gallery Images
+═══════════════════════════════════════════ */
+const SERVICES = [
+  { title:'Residential Building Design',
+    desc:'Bespoke floor plans and elevations for private residences across Nigeria — from compact urban homes to sprawling estate compounds.',
+    icon:'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10' },
+  { title:'Commercial Complex Planning',
+    desc:'Master planning and full architectural design for office parks, retail centres, and mixed-use developments serving Nigeria\'s growing commercial sector.',
+    icon:'M4 21V9l8-6 8 6v12 M10 21V14h4v7' },
+  { title:'Interior & Exterior Design',
+    desc:'Cohesive interior schemes and exterior cladding strategies that balance aesthetic ambition with material availability in the West African market.',
+    icon:'M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7 M5 12h14 M12 5v14' },
+  { title:'Landscape Architecture',
+    desc:'Site-responsive planting plans, hardscape design, and water-sensitive landscaping suited to Nigeria\'s tropical climate and seasonal conditions.',
+    icon:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' },
+  { title:'3D Visualisation & Rendering',
+    desc:'Photo-realistic stills, animated fly-throughs, and VR walkthroughs that bring designs to life for client approvals and planning submissions.',
+    icon:'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z' },
+  { title:'Building Information Modeling',
+    desc:'Full BIM coordination from LOD 100 to LOD 400 — clash detection across structural, MEP, and architectural models before ground is broken.',
+    icon:'M12 2L2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5' },
+  { title:'Sustainable Design Solutions',
+    desc:'Passive cooling strategies, solar-ready envelopes, rainwater harvesting systems, and smart home automation tailored to West African conditions.',
+    icon:'M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z M12 6v6l4 2' },
+  { title:'Heritage & Cultural Architecture',
+    desc:'Conservation studies, adaptive reuse briefs, and new buildings that respond respectfully to Nigeria\'s rich pre-colonial and colonial architectural heritage.',
+    icon:'M3 21l1.9-5.7a8.5 8.5 0 1 1 3.8 3.8L3 21 M12 8v4l3 3' },
+  { title:'Residential Construction',
+    desc:'Turnkey residential construction management across all phases — from substructure and superstructure to finishes, M&E, and landscape handover.',
+    icon:'M2 20h20 M4 20V10l8-6 8 6v10 M10 20v-6h4v6' },
+  { title:'Commercial Building Construction',
+    desc:'Hospitality, retail, and office building construction with strong programme management — on-time and on-budget delivery across Nigeria\'s major commercial centres.',
+    icon:'M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z M3 6h18 M16 10a4 4 0 0 1-8 0' },
+  { title:'Industrial Facility Development',
+    desc:'Factory, warehouse, and processing facility construction designed for operational efficiency, compliance, and long-term maintainability in Nigerian industrial zones.',
+    icon:'M2 20h20 M4 20V8l8-4 8 4v12 M9 20v-6h6v6' },
+  { title:'Infrastructure Projects',
+    desc:'Roads, drainage networks, utilities reticulation, and public realm works — Bluelink\'s construction arm delivers critical infrastructure alongside its building projects.',
+    icon:'M3 17l9-14 9 14 M6 17h12' },
+  { title:'Project Management',
+    desc:'End-to-end project management services — programming, procurement, cost planning, contractor coordination, and client reporting from inception to practical completion.',
+    icon:'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2 M9 5a2 2 0 0 1 4 0 2 2 0 0 1-4 0 M9 12l2 2 4-4' },
+  { title:'Quality Control & Assurance',
+    desc:'Structured QA/QC regimes including material testing, workmanship inspections, and defect management — maintaining Bluelink\'s standard across all active sites.',
+    icon:'M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4L12 14.01l-3-3' },
+  { title:'Site Preparation & Development',
+    desc:'Topographic surveys, geotechnical investigations, site clearing, earthworks, and enabling works — establishing the right conditions before construction begins.',
+    icon:'M3 21h18 M3 10h18 M5 6l7-3 7 3 M4 10v11 M20 10v11 M8 14v3 M12 14v3 M16 14v3' },
+  { title:'Renovation & Remodeling',
+    desc:'Sensitive refurbishment, extension, and remodeling of existing buildings — retaining embodied value while upgrading performance, aesthetics, and compliance.',
+    icon:'M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7 M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z' },
+];
+
+// Row 1 — forward scroll
+const GALLERY_IMAGES = [
+  { url:'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=700&q=75', cap:'Residential Design' },
+  { url:'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=700&q=75', cap:'Architectural Detail' },
+  { url:'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=700&q=75', cap:'Design Process' },
+  { url:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&q=75', cap:'Modern Interior' },
+  { url:'https://images.unsplash.com/photo-1497366216548-37526070297c?w=700&q=75', cap:'Commercial Space' },
+  { url:'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=700&q=75', cap:'Building Exterior' },
+  { url:'https://images.unsplash.com/photo-1527576539890-dfa815648363?w=700&q=75', cap:'Facade Detail' },
+  { url:'https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=700&q=75', cap:'Institutional Building' },
+  { url:'https://images.unsplash.com/photo-1448630360428-65456885c650?w=700&q=75', cap:'Luxury Villa' },
+  { url:'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=700&q=75', cap:'Heritage Home' },
+];
+
+// Row 2 — reverse scroll (different images for visual variety)
+const GALLERY_IMAGES_2 = [
+  { url:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=700&q=75', cap:'Interior Finish' },
+  { url:'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=700&q=75', cap:'Open Plan Living' },
+  { url:'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=700&q=75', cap:'Modern Residence' },
+  { url:'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=700&q=75', cap:'Contemporary Build' },
+  { url:'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=700&q=75', cap:'Skyline View' },
+  { url:'https://images.unsplash.com/photo-1460317442991-0ec209397118?w=700&q=75', cap:'Construction Phase' },
+  { url:'https://images.unsplash.com/photo-1508450859948-4e04fabaa4ea?w=700&q=75', cap:'Roof Structure' },
+  { url:'https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=700&q=75', cap:'Commercial Interior' },
+  { url:'https://images.unsplash.com/photo-1536376072261-38c75010e6c9?w=700&q=75', cap:'Landscape Design' },
+  { url:'https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=700&q=75', cap:'Villa Exterior' },
+];
+
+const TAGLINE_TEXT = 'Delivering landmark architecture across West Africa since 1990.';
+
+/* ═══════════════════════════════════════════
+   2. KEN BURNS SLIDESHOW
+═══════════════════════════════════════════ */
+(function kbSlideshow() {
+  const slides = document.querySelectorAll('.kb-slide');
+  let cur = 0;
+  setInterval(() => {
+    slides[cur].classList.remove('active');
+    cur = (cur + 1) % slides.length;
+    slides[cur].classList.add('active');
+  }, 6000);
+})();
+
+/* ═══════════════════════════════════════════
+   3. HERO TYPEWRITER & WORD REVEAL
+═══════════════════════════════════════════ */
+(function heroReveal() {
+  // Eyebrow
+  setTimeout(() => document.getElementById('ey').classList.add('in'), 200);
+
+  // Word-by-word H1 reveal
+  const words = document.querySelectorAll('.hero-h1 .word');
+  words.forEach((w, i) => {
+    setTimeout(() => w.classList.add('in'), 380 + i * 115);
+  });
+
+  // Tagline fade + typewriter after words
+  const tagEl = document.getElementById('tagline');
+  setTimeout(() => {
+    tagEl.classList.add('in');
+    let i = 0;
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    cursor.setAttribute('aria-hidden','true');
+    const interval = setInterval(() => {
+      if (i < TAGLINE_TEXT.length) {
+        tagEl.textContent = TAGLINE_TEXT.slice(0, ++i);
+        tagEl.appendChild(cursor);
+      } else {
+        clearInterval(interval);
+        setTimeout(() => cursor.style.display = 'none', 2200);
+      }
+    }, 38);
+  }, 1400);
+
+  // CTAs
+  setTimeout(() => document.getElementById('hero-ctas').classList.add('in'), 1850);
+
+  // Scroll cue
+  setTimeout(() => document.getElementById('scue').classList.add('in'), 2400);
+})();
+
+/* ═══════════════════════════════════════════
+   4. SERVICES GRID
+═══════════════════════════════════════════ */
+(function buildServicesGrid() {
+  const grid = document.getElementById('svc-grid');
+  SERVICES.forEach((s, i) => {
+    const card = document.createElement('article');
+    card.className = 'svc-card';
+    card.setAttribute('aria-label', s.title);
+    card.style.transitionDelay = `${(i % 4) * 0.08}s`;
+    card.innerHTML = `
+      <span class="svc-num" aria-hidden="true">${String(i+1).padStart(2,'0')}</span>
+      <div class="svc-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="${s.icon}"/>
+        </svg>
+      </div>
+      <h3 class="svc-title">${s.title}</h3>
+      <p class="svc-desc">${s.desc}</p>`;
+    grid.appendChild(card);
+  });
+})();
+
+/* ═══════════════════════════════════════════
+   5. GALLERY TRACK (infinite auto-scroll)
+═══════════════════════════════════════════ */
+(function buildGallery() {
+  function fillTrack(trackId, imgArr) {
+    const track = document.getElementById(trackId);
+    if (!track) return;
+    const items = [...imgArr, ...imgArr]; // duplicate for seamless loop
+    items.forEach(img => {
+      const div = document.createElement('div');
+      div.className = 'gal-item';
+      div.innerHTML = `
+        <img src="${img.url}" alt="${img.cap} — placeholder [REPLACE WITH BLUELINK ASSET]" loading="lazy">
+        <div class="gal-caption">${img.cap}</div>`;
+      track.appendChild(div);
+    });
+  }
+  fillTrack('gal-track',   GALLERY_IMAGES);
+  fillTrack('gal-track-2', GALLERY_IMAGES_2);
+})();
+
+/* ═══════════════════════════════════════════
+   6. SCROLL REVEAL (Intersection Observer)
+═══════════════════════════════════════════ */
+(function scrollReveal() {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('vis');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal, .svc-card, .proj-card').forEach(el => obs.observe(el));
+})();
+
+/* ═══════════════════════════════════════════
+   7. THREE.JS PARTICLE SYSTEM
+   Lazy-loaded after first paint
+═══════════════════════════════════════════ */
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let particleSys = null;
+
+function loadThreeJs() {
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  s.onload = initParticles;
+  s.onerror = () => console.warn('[Bluelink] Three.js CDN unavailable — particles disabled');
+  document.head.appendChild(s);
+}
+
+function initParticles() {
+  if (!window.THREE) return;
+  if (reducedMotion) return; // respect prefers-reduced-motion
+
+  const canvas = document.getElementById('particle-canvas');
+  const hero   = document.getElementById('hero');
+  const isMobile = window.innerWidth < 768;
+  const COUNT  = isMobile ? 420 : 1400;
+
+  const scene    = new THREE.Scene();
+  const W = hero.clientWidth, H = hero.clientHeight;
+  const camera   = new THREE.PerspectiveCamera(58, W / H, 0.1, 800);
+  camera.position.z = 85;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !isMobile });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(W, H);
+  renderer.setClearColor(0x000000, 0);
+
+  // Particle buffers
+  const pos    = new Float32Array(COUNT * 3);
+  const tgtPos = new Float32Array(COUNT * 3);
+  const cols   = new Float32Array(COUNT * 3);
+
+  // Assign colours: navy / white / light-grey mix
+  for (let i = 0; i < COUNT; i++) {
+    const r = Math.random();
+    if (r < 0.45) {        // navy  #0B2D6E → 0.04, 0.18, 0.43
+      cols[i*3]=0.04; cols[i*3+1]=0.18; cols[i*3+2]=0.43;
+    } else if (r < 0.80) { // white
+      cols[i*3]=1;    cols[i*3+1]=1;    cols[i*3+2]=1;
+    } else {               // light grey
+      cols[i*3]=0.72; cols[i*3+1]=0.75; cols[i*3+2]=0.78;
+    }
+    // start scattered
+    pos[i*3]   = (Math.random()-0.5)*110;
+    pos[i*3+1] = (Math.random()-0.5)*80;
+    pos[i*3+2] = (Math.random()-0.5)*40;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,  3));
+  geo.setAttribute('color',    new THREE.BufferAttribute(cols, 3));
+
+  const mat = new THREE.PointsMaterial({
+    size: isMobile ? 0.55 : 0.65,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.72,
+    sizeAttenuation: true,
+  });
+
+  const pts = new THREE.Points(geo, mat);
+  scene.add(pts);
+
+  // ─── Templates ───────────────────────────────
+  let currentTmpl = 0;
+  let expandFactor = 1.0; // controlled by mouse / gestures
+
+  function templateBlueprintGrid() {
+    const cols_ = Math.ceil(Math.sqrt(COUNT * 1.7));
+    const rows_ = Math.ceil(COUNT / cols_);
+    for (let i = 0; i < COUNT; i++) {
+      const c = i % cols_, r = Math.floor(i/cols_);
+      tgtPos[i*3]   = (c/cols_-0.5)*88*expandFactor + (Math.random()-0.5)*1.5;
+      tgtPos[i*3+1] = (r/rows_-0.5)*62*expandFactor + (Math.random()-0.5)*1.5;
+      tgtPos[i*3+2] = 0;
+    }
+  }
+
+  function templateBuildingSilhouette() {
+    const floors = 18;
+    for (let i = 0; i < COUNT; i++) {
+      const t = i/COUNT;
+      const fl = Math.floor(t*floors);
+      const taper = 1 - fl/floors*0.38;
+      const W_ = 22*taper*expandFactor;
+      const frac = (t*floors)%1;
+      if (i%3 === 0) {
+        tgtPos[i*3]   = (frac-0.5)*W_;
+        tgtPos[i*3+1] = (fl/floors-0.5)*72*expandFactor;
+        tgtPos[i*3+2] = (Math.random()-0.5)*1.5;
+      } else {
+        const side = i%2===0 ? -1:1;
+        tgtPos[i*3]   = side*(W_/2)+(Math.random()-0.5)*0.8;
+        tgtPos[i*3+1] = (Math.random()-0.5)*72*expandFactor;
+        tgtPos[i*3+2] = 0;
+      }
+    }
+  }
+
+  function templateBIMCloud() {
+    for (let i = 0; i < COUNT; i++) {
+      const ax = i%3;
+      if (ax===0) {
+        tgtPos[i*3]   = (Math.random()-0.5)*86*expandFactor;
+        tgtPos[i*3+1] = Math.round((Math.random()-0.5)*5)*9+(Math.random()-0.5)*2;
+        tgtPos[i*3+2] = Math.round((Math.random()-0.5)*2)*12;
+      } else if (ax===1) {
+        tgtPos[i*3]   = Math.round((Math.random()-0.5)*4)*14+(Math.random()-0.5)*2;
+        tgtPos[i*3+1] = (Math.random()-0.5)*64*expandFactor;
+        tgtPos[i*3+2] = Math.round((Math.random()-0.5)*2)*12;
+      } else {
+        tgtPos[i*3]   = (Math.random()-0.5)*72*expandFactor;
+        tgtPos[i*3+1] = (Math.random()-0.5)*52*expandFactor;
+        tgtPos[i*3+2] = (Math.random()-0.5)*28;
+      }
+    }
+  }
+
+  function templateRotunda() {
+    const rings = 6;
+    const perRing = Math.floor(COUNT/rings);
+    for (let i = 0; i < COUNT; i++) {
+      const ring = Math.floor(i/perRing);
+      const angle = ((i%perRing)/perRing)*Math.PI*2;
+      const r = (ring+1)*9*expandFactor;
+      tgtPos[i*3]   = Math.cos(angle)*r;
+      tgtPos[i*3+1] = Math.sin(angle)*r;
+      tgtPos[i*3+2] = ring*0.6+(Math.random()-0.5)*1;
+    }
+  }
+
+  function templateSpark() {
+    for (let i = 0; i < COUNT; i++) {
+      const angle = (i/COUNT)*Math.PI*2+(Math.random()-0.5)*0.45;
+      const dist  = (0.25+Math.random()*0.75)*48*expandFactor;
+      tgtPos[i*3]   = Math.cos(angle)*dist;
+      tgtPos[i*3+1] = Math.sin(angle)*dist;
+      tgtPos[i*3+2] = (Math.random()-0.5)*14;
+    }
+  }
+
+  function templateWireframeCube() {
+    const sz = 32*expandFactor, h = sz/2;
+    const edges = [
+      [[-h,-h,-h],[h,-h,-h]], [[-h,-h,h],[h,-h,h]], [[-h,-h,-h],[-h,-h,h]], [[h,-h,-h],[h,-h,h]],
+      [[-h,h,-h],[h,h,-h]],   [[-h,h,h],[h,h,h]],   [[-h,h,-h],[-h,h,h]],   [[h,h,-h],[h,h,h]],
+      [[-h,-h,-h],[-h,h,-h]], [[h,-h,-h],[h,h,-h]],  [[-h,-h,h],[-h,h,h]],   [[h,-h,h],[h,h,h]],
+    ];
+    const perEdge = Math.floor(COUNT/12);
+    let idx=0;
+    for (let e=0; e<12 && idx<COUNT; e++) {
+      const [a,b] = edges[e];
+      for (let j=0; j<perEdge && idx<COUNT; j++,idx++) {
+        const t=j/perEdge;
+        tgtPos[idx*3]   = a[0]+(b[0]-a[0])*t;
+        tgtPos[idx*3+1] = a[1]+(b[1]-a[1])*t;
+        tgtPos[idx*3+2] = a[2]+(b[2]-a[2])*t;
+      }
+    }
+    for (; idx<COUNT; idx++) tgtPos[idx*3]=tgtPos[idx*3+1]=tgtPos[idx*3+2]=0;
+  }
+
+  const TEMPLATES = [
+    templateBlueprintGrid,
+    templateBuildingSilhouette,
+    templateBIMCloud,
+    templateRotunda,
+    templateSpark,
+    templateWireframeCube,
+  ];
+
+  function setTemplate(idx) {
+    currentTmpl = ((idx%6)+6)%6;
+    TEMPLATES[currentTmpl]();
+    document.querySelectorAll('.t-dot').forEach((d,i) => {
+      d.classList.toggle('on', i===currentTmpl);
+      d.setAttribute('aria-selected', String(i===currentTmpl));
+      d.tabIndex = i===currentTmpl ? 0 : -1;
+    });
+  }
+  setTemplate(0);
+
+  // Export so hand tracking + dots can call it
+  particleSys = {
+    setTemplate,
+    setExpand: (f) => {
+      expandFactor = Math.max(0.15, Math.min(2.2, f));
+      TEMPLATES[currentTmpl]();
+    },
+    nextTemplate: () => setTemplate(currentTmpl+1),
+    prevTemplate: () => setTemplate(currentTmpl-1),
+    currentTmpl: () => currentTmpl,
+  };
+
+  // ─── Animation loop ───────────────────────────
+  let heroVisible = true;
+  const heroObs = new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; });
+  heroObs.observe(hero);
+
+  const LERP = 0.038;
+  const DRIFT = 0.045;
+
+  function tick() {
+    requestAnimationFrame(tick);
+    if (!heroVisible) return;
+
+    const posArr = geo.attributes.position.array;
+    for (let i=0; i<COUNT; i++) {
+      posArr[i*3]   += (tgtPos[i*3]   - posArr[i*3])   * LERP + (Math.random()-0.5)*DRIFT;
+      posArr[i*3+1] += (tgtPos[i*3+1] - posArr[i*3+1]) * LERP + (Math.random()-0.5)*DRIFT;
+      posArr[i*3+2] += (tgtPos[i*3+2] - posArr[i*3+2]) * LERP;
+    }
+    geo.attributes.position.needsUpdate = true;
+
+    // Rotation on cube/rotunda templates
+    if (currentTmpl===5) pts.rotation.y += 0.004;
+    else if (currentTmpl===3) pts.rotation.z += 0.0025;
+    else { pts.rotation.y *= 0.97; pts.rotation.z *= 0.97; }
+
+    renderer.render(scene, camera);
+  }
+  tick();
+
+  // ─── Resize ───────────────────────────────────
+  window.addEventListener('resize', () => {
+    const W2=hero.clientWidth, H2=hero.clientHeight;
+    renderer.setSize(W2, H2);
+    camera.aspect = W2/H2;
+    camera.updateProjectionMatrix();
+  });
+}
+
+// ─── Template dot clicks ─────────────────────────
+document.querySelectorAll('.t-dot').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (particleSys) particleSys.setTemplate(+btn.dataset.t);
+  });
+  btn.addEventListener('keydown', e => {
+    if (e.key==='ArrowRight') { e.preventDefault(); if(particleSys) particleSys.nextTemplate(); }
+    if (e.key==='ArrowLeft')  { e.preventDefault(); if(particleSys) particleSys.prevTemplate(); }
+  });
+});
+
+// ─── Mouse interaction ────────────────────────────
+(function mouseInteraction() {
+  const hero = document.getElementById('hero');
+  let isDragging = false, startX=0;
+
+  hero.addEventListener('mousemove', e => {
+    if (!particleSys) return;
+    const rx = (e.clientX/hero.clientWidth  - 0.5) * 2;
+    const ry = (e.clientY/hero.clientHeight - 0.5) * 2;
+    const dist = Math.sqrt(rx*rx+ry*ry);
+    particleSys.setExpand(1 + dist*0.5);
+  });
+  hero.addEventListener('mouseleave', () => { if(particleSys) particleSys.setExpand(1); });
+
+  // Swipe on hero (desktop drag)
+  hero.addEventListener('mousedown', e => { isDragging=true; startX=e.clientX; });
+  window.addEventListener('mouseup',  e => {
+    if (!isDragging) return;
+    isDragging=false;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx)>60 && particleSys) {
+      dx>0 ? particleSys.prevTemplate() : particleSys.nextTemplate();
+    }
+  });
+
+  // Touch swipe
+  let touchX=0;
+  hero.addEventListener('touchstart', e => { touchX=e.touches[0].clientX; }, { passive:true });
+  hero.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx)>60 && particleSys) {
+      dx>0 ? particleSys.prevTemplate() : particleSys.nextTemplate();
+    }
+  });
+
+  // Tap hero to expand on mobile
+  hero.addEventListener('touchmove', e => {
+    if (!particleSys) return;
+    const t = e.touches[0];
+    const rx = (t.clientX/hero.clientWidth  - 0.5)*2;
+    const ry = (t.clientY/hero.clientHeight - 0.5)*2;
+    particleSys.setExpand(1 + Math.sqrt(rx*rx+ry*ry)*0.6);
+  }, { passive:true });
+})();
+
+/* ═══════════════════════════════════════════
+   8. MEDIAPIPE HAND TRACKING
+═══════════════════════════════════════════ */
+let handsLoaded = false;
+
+document.getElementById('cam-btn').addEventListener('click', async function() {
+  if (reducedMotion) {
+    document.getElementById('cam-label').textContent = 'Motion reduced — camera disabled';
+    return;
+  }
+  this.disabled = true;
+  this.textContent = 'Requesting camera…';
+
+  try {
+    // Request camera permission first
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode:'user', width:320, height:240 } });
+    const video  = document.getElementById('cam-video');
+    video.srcObject = stream;
+    await video.play();
+
+    document.getElementById('cam-label').textContent = 'Camera active — open palm / fist / pinch';
+    this.textContent = '● Camera On';
+
+    if (!handsLoaded) {
+      handsLoaded = true;
+      loadMediaPipe(video);
+    }
+  } catch (err) {
+    document.getElementById('cam-label').textContent = 'Camera denied — using auto mode';
+    this.textContent = 'Enable Camera Interaction';
+    this.disabled = false;
+    console.warn('[Bluelink] Camera access denied:', err.message);
+  }
+});
+
+function loadMediaPipe(video) {
+  // Load TF.js THEN handpose in sequence — handpose depends on tf being ready
+  const label = document.getElementById('cam-label');
+  label.textContent = 'Loading model…';
+
+  function loadScript(src, onDone, onFail) {
+    const s = document.createElement('script');
+    s.src = src;
+    s.crossOrigin = 'anonymous';
+    s.onload = onDone;
+    s.onerror = onFail;
+    document.head.appendChild(s);
+  }
+
+  loadScript(
+    'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js',
+    () => {
+      // TF.js ready — now load handpose
+      loadScript(
+        'https://cdn.jsdelivr.net/npm/@tensorflow-models/handpose@0.1.0/dist/handpose.min.js',
+        () => initHandTracking(video),
+        () => { label.textContent = 'Handpose model failed — using mouse mode'; }
+      );
+    },
+    () => { label.textContent = 'TF.js failed to load — using mouse mode'; }
+  );
+}
+
+async function initHandTracking(video) {
+  // TensorFlow.js handpose — pure JS, works on file:// and any server
+  if (!window.handpose || !window.tf) {
+    document.getElementById('cam-label').textContent = 'Model unavailable — using mouse mode';
+    return;
+  }
+
+  const label    = document.getElementById('cam-label');
+  const hint     = document.getElementById('gesture-hint');
+  const previewC = document.getElementById('hand-preview-canvas');
+  const pCtx     = previewC.getContext('2d');
+
+  label.textContent = 'Loading hand model…';
+
+  let model;
+  try {
+    model = await handpose.load({ maxContinuousChecks: 13, detectionConfidence: 0.8 });
+  } catch(e) {
+    label.textContent = 'Hand model failed — using mouse mode';
+    console.warn('[Bluelink] handpose load error', e);
+    return;
+  }
+
+  label.textContent = 'Hand tracking active ✋';
+  previewC.classList.add('active');
+  hint.classList.add('active');
+
+  let prevWristNX = null;
+  let swipeCooldown = 0;
+  const SWIPE_THRESH = 0.09;
+
+  // Fingertip indices (same 21-point map as MediaPipe)
+  const TIPS = [4, 8, 12, 16, 20];
+
+  // Finger bone connections for skeleton overlay
+  const BONES = [
+    [0,1],[1,2],[2,3],[3,4],      // thumb
+    [0,5],[5,6],[6,7],[7,8],      // index
+    [0,9],[9,10],[10,11],[11,12], // middle
+    [0,13],[13,14],[14,15],[15,16],// ring
+    [0,17],[17,18],[18,19],[19,20] // pinky
+  ];
+
+  function drawSkeleton(lm, W, H) {
+    pCtx.clearRect(0, 0, previewC.width, previewC.height);
+    // Draw mirrored video
+    pCtx.save();
+    pCtx.scale(-1, 1);
+    pCtx.drawImage(video, -previewC.width, 0, previewC.width, previewC.height);
+    pCtx.restore();
+    // Bones
+    pCtx.strokeStyle = 'rgba(255,255,255,0.55)';
+    pCtx.lineWidth = 1.2;
+    BONES.forEach(([a, b]) => {
+      const ax = (1 - lm[a][0]/W) * previewC.width;
+      const ay = (lm[a][1]/H) * previewC.height;
+      const bx = (1 - lm[b][0]/W) * previewC.width;
+      const by = (lm[b][1]/H) * previewC.height;
+      pCtx.beginPath(); pCtx.moveTo(ax, ay); pCtx.lineTo(bx, by); pCtx.stroke();
+    });
+    // Joints
+    lm.forEach((pt, i) => {
+      const x = (1 - pt[0]/W) * previewC.width;
+      const y = (pt[1]/H) * previewC.height;
+      pCtx.beginPath();
+      pCtx.arc(x, y, TIPS.includes(i) ? 3.5 : 2, 0, Math.PI*2);
+      pCtx.fillStyle = TIPS.includes(i) ? '#ffffff' : 'rgba(255,255,255,0.6)';
+      pCtx.fill();
+    });
+  }
+
+  function setHint(text) {
+    hint.textContent = text;
+  }
+
+  async function detectLoop() {
+    if (video.readyState >= 2) {
+      const VW = video.videoWidth  || 320;
+      const VH = video.videoHeight || 240;
+      previewC.width  = 160;
+      previewC.height = Math.round(160 * VH / VW);
+
+      let predictions;
+      try { predictions = await model.estimateHands(video); }
+      catch(e) { requestAnimationFrame(detectLoop); return; }
+
+      if (predictions.length > 0) {
+        const lm = predictions[0].landmarks; // [x,y,z] in pixels
+
+        drawSkeleton(lm, VW, VH);
+
+        const wristX = lm[0][0];
+        const wristY = lm[0][1];
+        const wristNX = wristX / VW;
+        const wristNY = wristY / VH;
+
+        // ─ Spread: avg distance from wrist to fingertips (normalised) ─
+        const spread = TIPS.reduce((sum, ti) => {
+          const dx = (lm[ti][0] - lm[0][0]) / VW;
+          const dy = (lm[ti][1] - lm[0][1]) / VH;
+          return sum + Math.sqrt(dx*dx + dy*dy);
+        }, 0) / TIPS.length;
+
+        // ─ Pointing detection: index finger clearly more extended than others ─
+        const idxNX  = (lm[8][0]-lm[0][0])/VW,  idxNY  = (lm[8][1]-lm[0][1])/VH;
+        const midNX  = (lm[12][0]-lm[0][0])/VW, midNY  = (lm[12][1]-lm[0][1])/VH;
+        const rngNX  = (lm[16][0]-lm[0][0])/VW, rngNY  = (lm[16][1]-lm[0][1])/VH;
+        const indexDist  = Math.sqrt(idxNX*idxNX   + idxNY*idxNY);
+        const middleDist = Math.sqrt(midNX*midNX   + midNY*midNY);
+        const ringDist   = Math.sqrt(rngNX*rngNX   + rngNY*rngNY);
+        // Index is pointing when it sticks out significantly more than middle & ring
+        const isPointing = indexDist > 0.14
+          && indexDist > middleDist * 1.25
+          && indexDist > ringDist   * 1.20;
+
+        if (isPointing) {
+          // ─ Index-finger angle → scroll speed (180° arc: up=fast up, down=fast down) ─
+          const fvX = lm[8][0] - lm[5][0];  // tip - MCP (index base)
+          const fvY = lm[8][1] - lm[5][1];
+          const fLen = Math.sqrt(fvX*fvX + fvY*fvY);
+          if (fLen > 15) {
+            // vertComp: −1 = fully up  ·  0 = horizontal  ·  +1 = fully down
+            const vertComp = fvY / fLen;
+            const DEAD = 0.18; // ±~10° dead zone around horizontal — no jitter
+            if (Math.abs(vertComp) > DEAD) {
+              // Power curve: near-instant at full vertical, proportional between
+              const t = (Math.abs(vertComp) - DEAD) / (1 - DEAD); // 0→1
+              const speed = Math.sign(vertComp) * Math.pow(t, 0.55) * 420; // ±420px/frame max
+              window.scrollBy({ top: speed, behavior: 'auto' });
+              const pct = Math.round(t * 100);
+              if (vertComp < 0) setHint(`☝️ POINTING UP — ${pct}% speed`);
+              else              setHint(`👇 POINTING DOWN — ${pct}% speed`);
+            } else {
+              setHint('☞ POINTING — tilt ↑↓ to scroll');
+            }
+          }
+          if (particleSys) particleSys.setExpand(1); // neutral particles while pointing
+
+        } else if (spread > 0.26) {
+          // Open palm → expand particles
+          if (particleSys) particleSys.setExpand(0.9 + spread * 4.5);
+          setHint('✋ OPEN PALM — expand');
+        } else if (spread < 0.12) {
+          // Fist → contract particles
+          if (particleSys) particleSys.setExpand(0.2);
+          setHint('✊ FIST — contract');
+        } else {
+          if (particleSys) particleSys.setExpand(1);
+          setHint('');
+        }
+
+        // ─ Pinch (thumb tip to index tip) → next template ─
+        const ptx = (lm[4][0] - lm[8][0]) / VW;
+        const pty = (lm[4][1] - lm[8][1]) / VH;
+        const pinch = Math.sqrt(ptx*ptx + pty*pty);
+        if (pinch < 0.04 && swipeCooldown === 0) {
+          if (particleSys) particleSys.nextTemplate();
+          setHint('🤏 PINCH — next template');
+          swipeCooldown = 30;
+        }
+
+        // ─ Swipe (wrist x velocity, mirrored) ─
+        if (prevWristNX !== null) {
+          // camera is mirrored: moving hand left visually = wristNX increases
+          const vx = prevWristNX - wristNX; // flip for natural feel
+          if (Math.abs(vx) > SWIPE_THRESH && swipeCooldown === 0) {
+            if (particleSys) {
+              vx > 0 ? particleSys.nextTemplate() : particleSys.prevTemplate();
+            }
+            setHint(vx > 0 ? '→ SWIPE — next' : '← SWIPE — prev');
+            swipeCooldown = 24;
+          }
+        }
+        prevWristNX = wristNX;
+
+      } else {
+        // No hand detected — draw just the video
+        pCtx.clearRect(0, 0, previewC.width, previewC.height);
+        pCtx.save();
+        pCtx.scale(-1, 1);
+        pCtx.drawImage(video, -previewC.width, 0, previewC.width, previewC.height);
+        pCtx.restore();
+        if (particleSys) particleSys.setExpand(1);
+        prevWristNX = null;
+        setHint('No hand detected');
+      }
+
+      if (swipeCooldown > 0) swipeCooldown--;
+    }
+    requestAnimationFrame(detectLoop);
+  }
+  detectLoop();
+}
+
+/* ═══════════════════════════════════════════
+   9. INIT
+═══════════════════════════════════════════ */
+// Lazy-load Three.js after hero paint (rAF + settimeout)
+requestAnimationFrame(() => setTimeout(loadThreeJs, 180));
+
+// Keyboard shortcut: arrow keys on hero for template cycling
+document.addEventListener('keydown', e => {
+  if (e.key==='ArrowRight' && particleSys) particleSys.nextTemplate();
+  if (e.key==='ArrowLeft'  && particleSys) particleSys.prevTemplate();
+});
+</script>
+<script src="js/particle-engine.js"></script>
+<script src="js/hand-gestures.js"></script>
+<script src="js/site-boot.js"></script>
+
+<!--
+════════════════════════════════════════════════════════════
+HOW TO HOST & GET THE FINAL URL
+════════════════════════════════════════════════════════════
+
+OPTION A — Netlify Drop (fastest, free, no account needed for first deploy)
+1. Go to https://app.netlify.com/drop
+2. Drag & drop the folder containing architectural-subsite.html
+3. Netlify gives you a URL like: https://curious-croissant-abc123.netlify.app/architectural-subsite.html
+4. (Optional) Rename the site in Netlify settings → e.g. bluelink-arch.netlify.app
+
+OPTION B — GitHub Pages
+1. Create a new public GitHub repo (e.g. bluelink-subsites)
+2. Upload architectural-subsite.html to the repo root
+3. Settings → Pages → Source: main branch / root
+4. URL: https://[your-username].github.io/bluelink-subsites/architectural-subsite.html
+
+OPTION C — Google Drive "Publish to web"
+NOTE: Google Drive hosted pages are served via an iframe-unfriendly domain.
+Better to use Netlify or GitHub Pages for Google Sites embedding.
+
+OPTION D — Local development (for testing)
+  npx serve .
+  → opens on http://localhost:3000/architectural-subsite.html
+  (Three.js loads from CDN — requires internet)
+
+EMBEDDING IN GOOGLE SITES:
+  Insert → Embed → By URL → paste the hosted URL
+  Recommended frame height: 100vh (or set a fixed pixel height in Google Sites)
+
+NOTES:
+  • Camera/hand tracking requires HTTPS — localhost or a proper hosted URL, NOT file://
+  • Replace all [REPLACE WITH BLUELINK ASSET] image URLs with actual Bluelink photography
+  • The final placeholder URL: https://[HOST]/architectural-subsite.html
+════════════════════════════════════════════════════════════
+-->
+</body>
+</html>

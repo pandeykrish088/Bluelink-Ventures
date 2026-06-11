@@ -1,0 +1,136 @@
+/* Bluelink Ventures — Shared Design Tokens (Dark Blue · Black · White · Yellow) */
+:root {
+  --navy:        #0B2D6E;
+  --navy-mid:    #1a4096;
+  --navy-dark:   #071428;
+  --black:       #0A0A0F;
+  --white:       #FFFFFF;
+  --yellow:      #F5C518;
+  --yellow-light:#FFD84D;
+  --grey-body:   #C8CDD8;
+  --grey-light:  #8B95A8;
+  --grey-border: rgba(255,255,255,0.10);
+  --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Global particle layer — sits behind all page content */
+#global-particle-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+body.has-global-particles {
+  background: var(--black);
+}
+
+body.has-global-particles > *:not(#global-particle-canvas):not(#air-draw-canvas):not(#gesture-ui):not(#virtual-cursor) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Air-draw overlay — finger writing in the air */
+#air-draw-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+#air-draw-canvas.active {
+  opacity: 1;
+}
+
+/* Virtual hand-controlled cursor */
+#virtual-cursor {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--yellow);
+  border-radius: 50%;
+  background: rgba(245,197,24,0.25);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.25s;
+  box-shadow: 0 0 12px rgba(245,197,24,0.45);
+}
+#virtual-cursor.on { opacity: 1; }
+#virtual-cursor.clicking {
+  background: var(--yellow);
+  transform: translate(-50%, -50%) scale(0.75);
+}
+
+/* Floating gesture control panel */
+#gesture-ui {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+#gesture-ui .gui-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+#gesture-ui button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgba(7,20,40,0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(245,197,24,0.35);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+#gesture-ui button:hover {
+  background: rgba(11,45,110,0.95);
+  border-color: var(--yellow);
+}
+#gesture-ui button.on {
+  background: rgba(245,197,24,0.18);
+  border-color: var(--yellow);
+  color: var(--yellow-light);
+}
+
+#gesture-ui .gui-label {
+  font-size: 10px;
+  color: rgba(255,255,255,0.45);
+  text-align: right;
+  max-width: 220px;
+  line-height: 1.4;
+}
+
+#hand-preview-canvas {
+  width: 140px;
+  height: 105px;
+  border: 1px solid rgba(245,197,24,0.25);
+  border-radius: 4px;
+  display: none;
+}
+#hand-preview-canvas.active { display: block; }
+
+#gesture-hint-global {
+  font-size: 10px;
+  color: rgba(245,197,24,0.75);
+  letter-spacing: 0.04em;
+  min-height: 14px;
+}

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bluelink Ventures Ltd — Linking growth from ground up. Architecture, real estate, automation, landscape, and integrated services across Nigeria since 1990.">
+  <title>Bluelink Ventures Ltd — Linking Growth From Ground Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/bluelink-shared.css">
+  <style>
+    :root {
+      --navy: #0B2D6E;
+      --black: #0A0A0F;
+      --white: #FFFFFF;
+      --yellow: #F5C518;
+      --grey-light: #8B95A8;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--black);
+      color: #C8CDD8;
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    #hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: clamp(80px, 12vh, 140px) clamp(24px, 6vw, 80px) 60px;
+      z-index: 2;
+    }
+    .hero-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 50% at 50% 40%, rgba(11,45,110,0.45), transparent);
+      pointer-events: none;
+      z-index: -1;
+    }
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 20px;
+    }
+    .hero-h1 {
+      font-size: clamp(36px, 6vw, 82px);
+      font-weight: 800;
+      line-height: 1.06;
+      color: var(--white);
+      max-width: 900px;
+      margin-bottom: 22px;
+    }
+    .hero-h1 em {
+      font-style: normal;
+      color: var(--yellow);
+    }
+    .hero-tagline {
+      font-size: clamp(15px, 1.8vw, 19px);
+      color: rgba(255,255,255,0.72);
+      max-width: 620px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+    }
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 32px;
+      background: var(--yellow);
+      color: var(--black);
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      transition: transform 0.22s;
+    }
+    .hero-cta:hover { transform: translateY(-2px); }
+
+    #services-hub {
+      position: relative;
+      z-index: 2;
+      padding: clamp(48px, 6vh, 80px) clamp(24px, 6vw, 100px) clamp(80px, 10vh, 120px);
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .hub-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 12px;
+    }
+    .hub-title {
+      font-size: clamp(26px, 3.2vw, 44px);
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 12px;
+    }
+    .hub-sub {
+      color: var(--grey-light);
+      max-width: 540px;
+      line-height: 1.7;
+      margin-bottom: 44px;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .svc-link {
+      display: block;
+      padding: 28px 26px;
+      background: rgba(11,45,110,0.22);
+      border: 1px solid rgba(245,197,24,0.18);
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .svc-link::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 0;
+      background: var(--yellow);
+      transition: height 0.35s var(--ease-out);
+    }
+    .svc-link:hover {
+      border-color: var(--yellow);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(245,197,24,0.1);
+    }
+    .svc-link:hover::before { height: 100%; }
+    .svc-num {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: rgba(245,197,24,0.45);
+      margin-bottom: 10px;
+    }
+    .svc-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    .svc-desc {
+      font-size: 12.5px;
+      color: var(--grey-light);
+      line-height: 1.6;
+    }
+    .svc-arrow {
+      position: absolute;
+      top: 24px; right: 22px;
+      color: var(--yellow);
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .svc-link:hover .svc-arrow { opacity: 1; transform: none; }
+
+    #about-band {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(180deg, transparent, rgba(11,45,110,0.35));
+      border-top: 1px solid rgba(245,197,24,0.12);
+      padding: clamp(64px, 8vh, 100px) clamp(24px, 6vw, 100px);
+    }
+    .about-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+    @media (max-width: 768px) { .about-inner { grid-template-columns: 1fr; } }
+    .about-inner h2 {
+      font-size: clamp(24px, 2.8vw, 38px);
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+    .about-inner p {
+      font-size: 15px;
+      line-height: 1.75;
+      color: rgba(255,255,255,0.62);
+      margin-bottom: 14px;
+    }
+    .contact-block h3 {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 16px;
+    }
+    .contact-block p, .contact-block a {
+      display: block;
+      font-size: 14px;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 10px;
+      line-height: 1.55;
+    }
+    .contact-block a:hover { color: var(--yellow); }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      padding: 32px clamp(24px, 6vw, 100px);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      text-align: center;
+      font-size: 11px;
+      color: rgba(255,255,255,0.3);
+    }
+    footer a { color: rgba(245,197,24,0.6); }
+  </style>
+</head>
+<body>
+
+<section id="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <p class="hero-eyebrow">Bluelink Ventures Ltd · Nigeria Since 1990</p>
+  <h1 class="hero-h1"><em>Linking growth</em> from ground up</h1>
+  <p class="hero-tagline">
+    A technology-integrated, multidisciplinary company delivering strategic solutions across architecture, construction, real estate, logistics, and Agritech — with real-time 3D particles and hand-gesture control powered by computer vision.
+  </p>
+  <a href="#services-hub" class="hero-cta">
+    Explore Our 10 Services
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </a>
+</section>
+
+<section id="services-hub">
+  <p class="hub-label">Our Services</p>
+  <h2 class="hub-title">Ten Integrated Disciplines</h2>
+  <p class="hub-sub">Each service has its own immersive subsite with Three.js particles, camera hand control, and air-writing — dark blue, black, white, and yellow throughout.</p>
+
+  <div class="services-grid" id="svc-grid"></div>
+</section>
+
+<section id="about-band">
+  <div class="about-inner">
+    <div>
+      <h2>About Bluelink Ventures</h2>
+      <p>For over three decades, Bluelink has set benchmarks in real estate and construction in West Africa, and is now extending this expertise into agribusiness.</p>
+      <p>Our capabilities span design, development, project delivery, logistics, and agricultural trade — providing trusted, end-to-end solutions that serve both clients and communities.</p>
+      <p>We are committed to shaping Africa's future through sustainable growth, strong partnerships, and projects built to endure.</p>
+    </div>
+    <div class="contact-block">
+      <h3>Get in Touch</h3>
+      <a href="mailto:bluelinkventuresltd@gmail.com">bluelinkventuresltd@gmail.com</a>
+      <a href="tel:+2347065310968">+234 706 531 0968</a>
+      <p>Plot 244 Abakaliki Road Layout, Area A, Enugu State</p>
+      <p>633 David Jewibewon Crescent, Apo Legislative Quarters, Abuja FCT</p>
+      <a href="https://www.bluelinkventuresltd.com/contact" style="margin-top:16px;color:var(--yellow)">Official Contact Page →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2024 Bluelink Ventures Ltd · <a href="https://www.bluelinkventuresltd.com">bluelinkventuresltd.com</a></p>
+  <p style="margin-top:6px">Enable camera (bottom-right) · Navigate with hands · Switch to Air Write to type in the air</p>
+</footer>
+
+<script>
+const SERVICES = [
+  { n:'01', name:'Architectural Design & Construction', desc:'Landmark residential, commercial, and institutional architecture.', href:'architectural-subsite.html' },
+  { n:'02', name:'Home Automation', desc:'Smart lighting, HVAC, security, and unified intelligent living.', href:'home-automation-subsite.html' },
+  { n:'03', name:'Real Estate', desc:'Development, investment, property management, and advisory.', href:'real-estate-subsite.html' },
+  { n:'04', name:'Landscape Design & Construction', desc:'Gardens, estates, hardscape, and grounds maintenance.', href:'landscape-subsite.html' },
+  { n:'05', name:'Interior Design', desc:'Residential and commercial interiors, FF&E, and styling.', href:'interior-subsite.html' },
+  { n:'06', name:'Digital Fabricating & Specification', desc:'BIM, CNC fabrication, and digital twin development.', href:'digital-fabricating-subsite.html' },
+  { n:'07', name:'Building Materials', desc:'Quality procurement and delivery of construction materials.', href:'building-materials-subsite.html' },
+  { n:'08', name:'Trucks & Logistics Services', desc:'Fleet haulage, plant transport, and site logistics.', href:'logistics-subsite.html' },
+  { n:'09', name:'Cleaning Services', desc:'Commercial, residential, and post-construction cleaning.', href:'cleaning-subsite.html' },
+  { n:'10', name:'Agritech', desc:'Farm technology, agri-trade, and eco-resort development.', href:'agritech-subsite.html' },
+];
+const grid = document.getElementById('svc-grid');
+SERVICES.forEach(s => {
+  const a = document.createElement('a');
+  a.className = 'svc-link';
+  a.href = s.href;
+  a.innerHTML = `<span class="svc-num">${s.n}</span><h3 class="svc-name">${s.name}</h3><p class="svc-desc">${s.desc}</p>
+    <span class="svc-arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>`;
+  grid.appendChild(a);
+});
+</script>
+<script src="js/particle-engine.js"></script>
+<script src="js/hand-gestures.js"></script>
+<script src="js/site-boot.js"></script>
+</body>
+</html>

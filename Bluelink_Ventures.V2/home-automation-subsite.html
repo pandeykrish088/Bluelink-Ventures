@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bluelink Ventures Ltd — Home Automation specialists in Nigeria. Smart lighting, HVAC control, security, AV systems, and unified intelligent living for modern Nigerian homes.">
+  <title>Home Automation — Bluelink Ventures Ltd</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/bluelink-shared.css">
+  <style>
+    /* ═══════════════════════════════════════════
+       DESIGN TOKENS
+    ═══════════════════════════════════════════ */
+    :root {
+      --navy:       #0B2D6E;
+      --yellow:     #F5C518;
+      --yellow-light:#FFD84D;
+      --white:      #FFFFFF;
+      --grey-text:  #4B5563;
+      --grey-light: #6B7280;
+      --grey-bg:    #F3F4F6;
+      --grey-border:#E5E7EB;
+      --black:      #0A0A0F;
+      --dark-grey:  #1F2937;
+      --ease-out:   cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--grey-text);
+      background: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ═══════════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════════ */
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100svh;
+      min-height: 560px;
+      overflow: hidden;
+      background: var(--black);
+    }
+
+    /* Ken Burns slides */
+    .kb-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 1.8s ease;
+      transform-origin: center center;
+    }
+    .kb-slide.active {
+      opacity: 1;
+      animation: kb0 7s ease-in-out forwards;
+    }
+    .kb-slide:nth-child(2).active { animation-name: kb1; }
+    .kb-slide:nth-child(3).active { animation-name: kb2; }
+    .kb-slide:nth-child(4).active { animation-name: kb3; }
+
+    @keyframes kb0 { from { transform: scale(1.0) translate(0,0);       } to { transform: scale(1.08) translate(-1.2%,-0.8%); } }
+    @keyframes kb1 { from { transform: scale(1.06) translate(0.8%,0);   } to { transform: scale(1.0)  translate(-0.5%,-1.0%); } }
+    @keyframes kb2 { from { transform: scale(1.04) translate(-0.6%,0.5%); } to { transform: scale(1.09) translate(0.6%,-0.6%); } }
+    @keyframes kb3 { from { transform: scale(1.08) translate(0.4%,-0.4%); } to { transform: scale(1.03) translate(-0.8%, 0.6%); } }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(
+        to bottom,
+        rgba(7,20,52,0.35) 0%,
+        rgba(7,20,52,0.18) 40%,
+        rgba(7,20,52,0.60) 75%,
+        rgba(7,20,52,0.84) 100%
+      );
+    }
+
+    /* Three.js canvas — covers entire hero */
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Hand preview canvas — small live feed in corner */
+    #hand-preview-canvas {
+      position: absolute;
+      top: 14px; left: 14px;
+      width: 160px; height: 120px;
+      z-index: 8;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 4px;
+      opacity: 0;
+      transition: opacity 0.5s;
+      pointer-events: none;
+      display: none;
+    }
+    #hand-preview-canvas.active { opacity: 1; display: block; }
+
+    /* Gesture hint badge */
+    #gesture-hint {
+      position: absolute;
+      top: 142px; left: 14px;
+      font-size: 10px;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 0.03em;
+      z-index: 8;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    #gesture-hint.active { opacity: 1; }
+
+    /* Hidden cam video */
+    #cam-video {
+      position: absolute;
+      width: 1px; height: 1px;
+      opacity: 0; pointer-events: none;
+    }
+
+    /* Hero content */
+    .hero-content {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 0 clamp(24px, 8vw, 120px) clamp(64px, 10vh, 110px);
+      max-width: 1400px;
+      margin: 0 auto;
+      left: 0; right: 0;
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.58);
+      margin-bottom: 18px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.9s 0.2s var(--ease-out), transform 0.9s 0.2s var(--ease-out);
+    }
+    .hero-eyebrow.in { opacity: 1; transform: none; }
+
+    .hero-h1 {
+      font-size: clamp(36px, 5.4vw, 76px);
+      font-weight: 800;
+      line-height: 1.07;
+      color: var(--white);
+      max-width: 860px;
+      margin-bottom: 22px;
+    }
+    .hero-h1 .word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(36px);
+      filter: blur(6px);
+      transition: opacity 0.65s var(--ease-out), transform 0.65s var(--ease-out), filter 0.65s var(--ease-out);
+    }
+    .hero-h1 .word.in { opacity: 1; transform: none; filter: none; }
+    .hero-h1 .since {
+      font-weight: 300;
+      color: rgba(255,255,255,0.48);
+      font-size: 0.60em;
+    }
+
+    /* Typewriter tagline */
+    .hero-tagline {
+      font-size: clamp(15px, 1.7vw, 19px);
+      font-weight: 300;
+      color: rgba(255,255,255,0.80);
+      max-width: 560px;
+      line-height: 1.65;
+      margin-bottom: 38px;
+      min-height: 1.65em;
+      opacity: 0;
+      transition: opacity 0.6s 1.3s;
+    }
+    .hero-tagline.in { opacity: 1; }
+    .hero-tagline .cursor {
+      display: inline-block;
+      width: 2px; height: 1.1em;
+      background: rgba(255,255,255,0.7);
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 0.9s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .hero-ctas {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.8s 1.8s var(--ease-out), transform 0.8s 1.8s var(--ease-out);
+    }
+    .hero-ctas.in { opacity: 1; transform: none; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 14px 28px;
+      background: var(--white);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 13.5px;
+      letter-spacing: 0.4px;
+      border: none;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.22s, transform 0.22s;
+    }
+    .btn-primary:hover { background: #dde4f0; transform: translateY(-2px); }
+    .btn-primary:focus-visible { outline: 3px solid rgba(255,255,255,0.8); outline-offset: 2px; }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 14px 28px;
+      background: transparent;
+      color: rgba(255,255,255,0.92);
+      font-weight: 600;
+      font-size: 13.5px;
+      letter-spacing: 0.4px;
+      border: 1.5px solid rgba(255,255,255,0.40);
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.22s, background 0.22s, transform 0.22s;
+    }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.07); transform: translateY(-2px); }
+    .btn-ghost:focus-visible { outline: 3px solid rgba(255,255,255,0.8); outline-offset: 2px; }
+
+    /* Camera consent */
+    #cam-ui {
+      position: absolute;
+      bottom: clamp(18px, 3.5vh, 38px);
+      right: clamp(20px, 3.5vw, 56px);
+      z-index: 6;
+    }
+    #cam-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      background: rgba(7,29,74,0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: rgba(255,255,255,0.88);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.22s;
+    }
+    #cam-btn:hover { background: rgba(7,29,74,0.95); }
+    #cam-btn:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+    #cam-label { font-size: 10.5px; color: rgba(255,255,255,0.45); margin-top: 5px; text-align: right; }
+
+    /* Template dots */
+    #t-dots {
+      position: absolute;
+      bottom: clamp(18px, 3.5vh, 38px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .t-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+      padding: 0;
+    }
+    .t-dot.on { background: white; transform: scale(1.55); }
+    .t-dot:focus-visible { outline: 2px solid white; }
+
+    /* Scroll cue */
+    .scroll-cue {
+      position: absolute;
+      bottom: clamp(18px, 3.5vh, 38px);
+      left: clamp(24px, 8vw, 120px);
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.8s 2.4s var(--ease-out), transform 0.8s 2.4s var(--ease-out);
+    }
+    .scroll-cue.in { opacity: 1; transform: none; }
+    .scroll-line {
+      width: 1px; height: 40px;
+      background: rgba(255,255,255,0.35);
+      animation: scrollDrop 2.2s ease-in-out infinite;
+    }
+    @keyframes scrollDrop {
+      0%,100% { transform: scaleY(1); transform-origin: top; opacity: 0.35; }
+      50%      { transform: scaleY(0.4); transform-origin: bottom; opacity: 0.12; }
+    }
+    .scroll-cue span {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.38);
+    }
+
+    /* Back button */
+    #back-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px 9px 14px;
+      background: rgba(11, 45, 110, 0.82);
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    #back-btn:hover {
+      background: rgba(11, 45, 110, 1);
+      border-color: rgba(255,255,255,0.45);
+    }
+    #back-btn svg {
+      flex-shrink: 0;
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+    }
+
+    /* ═══════════════════════════════════════════
+       TRUST STRIP
+    ═══════════════════════════════════════════ */
+    #trust-strip {
+      background: var(--navy);
+      padding: 22px clamp(24px, 8vw, 120px);
+    }
+    .trust-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+    .trust-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 12px;
+    }
+    .trust-num {
+      font-size: clamp(18px, 2vw, 26px);
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+    .trust-lbl {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.52);
+      white-space: nowrap;
+    }
+    .trust-sep {
+      width: 1px;
+      height: 36px;
+      background: rgba(255,255,255,0.14);
+      flex-shrink: 0;
+    }
+
+    /* ═══════════════════════════════════════════
+       SECTION SCAFFOLDING
+    ═══════════════════════════════════════════ */
+    .inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: clamp(64px, 9vh, 120px) clamp(24px, 8vw, 120px);
+    }
+    .sect-label {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--navy);
+      border: 1px solid rgba(11,45,110,0.2);
+      padding: 4px 10px;
+      margin-bottom: 20px;
+    }
+    .sect-title {
+      font-size: clamp(28px, 3.4vw, 46px);
+      font-weight: 800;
+      color: var(--black);
+      line-height: 1.12;
+      max-width: 640px;
+      margin-bottom: 16px;
+    }
+    .sect-sub {
+      font-size: clamp(15px, 1.4vw, 17px);
+      color: var(--grey-light);
+      max-width: 580px;
+      line-height: 1.7;
+      margin-bottom: 52px;
+    }
+
+    /* ═══════════════════════════════════════════
+       REVEAL ANIMATION
+    ═══════════════════════════════════════════ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+    }
+    .reveal.vis { opacity: 1; transform: none; }
+
+    /* ═══════════════════════════════════════════
+       SERVICES GRID
+    ═══════════════════════════════════════════ */
+    #services {
+      background: var(--white);
+    }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 2px;
+    }
+    .svc-card {
+      background: var(--white);
+      border: 1px solid var(--grey-border);
+      padding: 32px 28px 28px;
+      position: relative;
+      cursor: default;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.55s var(--ease-out), transform 0.55s var(--ease-out),
+                  border-color 0.3s, box-shadow 0.3s;
+    }
+    .svc-card.vis { opacity: 1; transform: none; }
+    .svc-card:hover {
+      border-color: var(--navy);
+      box-shadow: 0 4px 28px rgba(11,45,110,0.08);
+      z-index: 1;
+    }
+    .svc-num {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: rgba(11,45,110,0.28);
+      display: block;
+      margin-bottom: 16px;
+    }
+    .svc-icon {
+      width: 38px; height: 38px;
+      margin-bottom: 18px;
+      color: var(--navy);
+    }
+    .svc-icon svg { width: 100%; height: 100%; }
+    .svc-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--black);
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+    .svc-desc {
+      font-size: 13.5px;
+      color: var(--grey-light);
+      line-height: 1.68;
+    }
+
+    /* ═══════════════════════════════════════════
+       TECHNOLOGY BAND
+    ═══════════════════════════════════════════ */
+    #tech-band {
+      background: var(--grey-bg);
+      border-top: 1px solid var(--grey-border);
+      border-bottom: 1px solid var(--grey-border);
+    }
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 28px;
+    }
+    .tech-card {
+      background: var(--white);
+      border: 1px solid var(--grey-border);
+      padding: 36px 30px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .tech-card:hover {
+      border-color: var(--navy);
+      box-shadow: 0 6px 32px rgba(11,45,110,0.08);
+    }
+    .tech-icon-wrap {
+      width: 44px; height: 44px;
+      color: var(--navy);
+      margin-bottom: 22px;
+    }
+    .tech-icon-wrap svg { width: 100%; height: 100%; }
+    .tech-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--black);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+    .tech-card p {
+      font-size: 14px;
+      color: var(--grey-light);
+      line-height: 1.7;
+    }
+
+    /* ═══════════════════════════════════════════
+       GALLERY (dual horizontal auto-scroll)
+    ═══════════════════════════════════════════ */
+    #gallery-band {
+      padding: clamp(56px, 7vh, 96px) 0;
+      overflow: hidden;
+      background: var(--grey-bg);
+      border-top: 1px solid var(--grey-border);
+    }
+    .gallery-head {
+      padding: 0 clamp(24px, 8vw, 120px);
+      max-width: 1280px;
+      margin: 0 auto 40px;
+    }
+    .gallery-runner {
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .gallery-track {
+      display: flex;
+      gap: 18px;
+      width: max-content;
+      animation: gallRun 44s linear infinite;
+    }
+    .gallery-track.rev {
+      animation: gallRunRev 38s linear infinite;
+    }
+    .gallery-track:hover { animation-play-state: paused; }
+    @keyframes gallRun    { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
+    @keyframes gallRunRev { from { transform: translateX(-50%); } to { transform: translateX(0); }    }
+
+    .gal-item {
+      flex-shrink: 0;
+      width: 340px;
+      height: 248px;
+      overflow: hidden;
+      position: relative;
+    }
+    .gal-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.55s var(--ease-out);
+    }
+    .gal-item:hover img { transform: scale(1.06); }
+    .gal-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 11px 15px;
+      background: linear-gradient(to top, rgba(7,29,74,0.82), transparent);
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.82);
+      letter-spacing: 0.4px;
+    }
+
+    /* ═══════════════════════════════════════════
+       FEATURED INSTALLATION
+    ═══════════════════════════════════════════ */
+    #featured {
+      background: var(--black);
+      padding: clamp(64px, 9vh, 120px) clamp(24px, 8vw, 120px);
+    }
+    .featured-head { max-width: 1280px; margin: 0 auto 44px; }
+    .featured-head .sect-title { color: var(--white); }
+    .featured-head .sect-label { color: rgba(255,255,255,0.42); border-color: rgba(255,255,255,0.25); }
+    .featured-head .sect-sub   { color: rgba(255,255,255,0.48); margin-bottom: 0; }
+
+    .feat-card {
+      max-width: 1280px;
+      margin: 0 auto;
+      position: relative;
+      height: clamp(340px, 42vw, 560px);
+      overflow: hidden;
+      display: block;
+      text-decoration: none;
+    }
+    .feat-card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.75s var(--ease-out);
+    }
+    .feat-card:hover img { transform: scale(1.04); }
+    .feat-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(7,29,74,0.92) 0%, rgba(7,29,74,0.20) 55%, transparent 100%);
+      transition: background 0.4s;
+    }
+    .feat-card:hover .feat-overlay { background: linear-gradient(to top, rgba(7,29,74,0.96) 0%, rgba(7,29,74,0.45) 65%, rgba(7,29,74,0.08) 100%); }
+    .feat-info {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 36px 42px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .feat-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.48);
+      margin-bottom: 10px;
+    }
+    .feat-name {
+      font-size: clamp(22px, 2.8vw, 38px);
+      font-weight: 700;
+      color: white;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .feat-loc {
+      font-size: 13px;
+      color: rgba(255,255,255,0.56);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .feat-arrow {
+      flex-shrink: 0;
+      width: 44px; height: 44px;
+      background: rgba(255,255,255,0.10);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.32s, transform 0.32s;
+    }
+    .feat-card:hover .feat-arrow { opacity: 1; transform: none; }
+
+    /* ═══════════════════════════════════════════
+       CTA BAND
+    ═══════════════════════════════════════════ */
+    #cta-band {
+      background: var(--navy);
+      padding: clamp(60px, 8vh, 108px) clamp(24px, 8vw, 120px);
+      text-align: center;
+    }
+    .cta-inner { max-width: 680px; margin: 0 auto; }
+    #cta-band h2 {
+      font-size: clamp(26px, 3vw, 42px);
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 18px;
+      line-height: 1.15;
+    }
+    #cta-band p {
+      font-size: clamp(15px, 1.5vw, 17.5px);
+      color: rgba(255,255,255,0.65);
+      line-height: 1.72;
+      margin-bottom: 38px;
+    }
+    .cta-btns {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-cta-w {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 15px 30px;
+      background: var(--white);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      border: none;
+      transition: background 0.22s, transform 0.22s;
+    }
+    .btn-cta-w:hover { background: #dde4f0; transform: translateY(-2px); }
+    .btn-cta-wa {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 15px 30px;
+      background: transparent;
+      color: var(--white);
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      border: 1.5px solid rgba(255,255,255,0.40);
+      transition: background 0.22s, border-color 0.22s, transform 0.22s;
+    }
+    .btn-cta-wa:hover { background: rgba(255,255,255,0.09); border-color: white; transform: translateY(-2px); }
+
+    /* ═══════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════ */
+    footer {
+      background: var(--dark-grey);
+      padding: 52px clamp(24px, 8vw, 120px) 32px;
+    }
+    .footer-row {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 36px;
+      justify-content: space-between;
+      padding-bottom: 36px;
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+    }
+    .footer-brand h3 { font-size: 16px; font-weight: 700; color: white; margin-bottom: 8px; }
+    .footer-brand p { font-size: 13px; color: rgba(255,255,255,0.42); max-width: 240px; line-height: 1.65; }
+    .footer-col h4 {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 14px;
+    }
+    .footer-col a, .footer-col p {
+      display: block;
+      font-size: 13.5px;
+      color: rgba(255,255,255,0.6);
+      text-decoration: none;
+      margin-bottom: 8px;
+      line-height: 1.55;
+      transition: color 0.2s;
+    }
+    .footer-col a:hover { color: white; }
+    .footer-bottom {
+      max-width: 1280px;
+      margin: 24px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-bottom p, .footer-bottom a { font-size: 11.5px; color: rgba(255,255,255,0.3); text-decoration: none; }
+    .footer-bottom a:hover { color: rgba(255,255,255,0.6); }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════ */
+    @media (max-width: 768px) {
+      .trust-sep { display: none; }
+      .trust-inner { gap: 20px; justify-content: center; }
+      .trust-item { flex: 0 0 42%; }
+      .hero-content { padding-bottom: 80px; }
+      #cam-ui { top: 14px; bottom: auto; }
+      .scroll-cue { display: none; }
+      .feat-info { padding: 24px 22px; }
+    }
+    @media (max-width: 480px) {
+      .hero-h1 { font-size: 30px; }
+      .services-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ═══════════════════════════════════════════
+       REDUCED MOTION
+    ═══════════════════════════════════════════ */
+    @media (prefers-reduced-motion: reduce) {
+      .kb-slide { animation: none !important; }
+      .gallery-track { animation: none !important; }
+      .hero-h1 .word, .reveal, .svc-card { transition: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+      .hero-eyebrow, .hero-tagline, .hero-ctas, .scroll-cue { transition: none !important; opacity: 1 !important; transform: none !important; }
+      .scroll-line { animation: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+<a id="back-btn" href="index.html" aria-label="Back to all Bluelink services">
+  <svg viewBox="0 0 14 14" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1L3 7l6 6"/></svg>
+  Back
+</a>
+
+<!-- ════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════ -->
+<section id="hero" role="banner" aria-label="Bluelink Ventures — Home Automation Systems">
+
+  <!-- Ken Burns Slides — [REPLACE WITH BLUELINK ASSETS] -->
+  <div class="kb-slide active"
+       style="background-image:url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1920&q=80')"
+       role="img" aria-label="Smart home interior with automated lighting — placeholder, replace with Bluelink asset"></div>
+  <div class="kb-slide"
+       style="background-image:url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920&q=80')"
+       role="img" aria-label="Luxury smart home interior — placeholder"></div>
+  <div class="kb-slide"
+       style="background-image:url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920&q=80')"
+       role="img" aria-label="Open plan smart living space — placeholder"></div>
+  <div class="kb-slide"
+       style="background-image:url('https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=1920&q=80')"
+       role="img" aria-label="Modern automated residence — placeholder"></div>
+
+  <div class="hero-overlay" aria-hidden="true"></div>
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+  <video id="cam-video" playsinline muted aria-hidden="true"></video>
+  <canvas id="hand-preview-canvas" aria-hidden="true"></canvas>
+  <div id="gesture-hint" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Main copy -->
+  <div class="hero-content">
+    <p class="hero-eyebrow" id="ey">Home Automation &nbsp;·&nbsp; Bluelink Ventures Ltd</p>
+
+    <h1 class="hero-h1" id="h1-el" aria-label="Intelligent Living for Modern Nigeria — Smart Home Systems by Bluelink">
+      <span class="word">Intelligent</span>&nbsp;<span class="word">Living</span>&nbsp;<span class="word">for</span>&nbsp;<span class="word">Modern</span>&nbsp;<span class="word">Nigeria</span><br>
+      <span class="word since">Smart&nbsp;Home&nbsp;Systems&nbsp;by&nbsp;Bluelink</span>
+    </h1>
+
+    <p class="hero-tagline" id="tagline" aria-live="polite"></p>
+
+    <div class="hero-ctas" id="hero-ctas">
+      <a href="#services" class="btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        Explore Systems
+      </a>
+      <a href="#cta-band" class="btn-ghost">
+        Request a Consultation
+      </a>
+    </div>
+  </div>
+
+  <!-- Camera toggle -->
+  <div id="cam-ui">
+    <button id="cam-btn" aria-label="Enable camera for interactive hand-gesture particle control">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      Enable Camera Interaction
+    </button>
+    <p id="cam-label">☝️ Point up/down · ✋ Palm · ✊ Fist · 🤏 Pinch</p>
+  </div>
+
+  <!-- Particle template selector (6 Sun/Moon cycle phases) -->
+  <div id="t-dots" role="tablist" aria-label="Sun &amp; Moon cycle particle templates">
+    <button class="t-dot on" role="tab" aria-selected="true"  aria-label="Dawn"        data-t="0" tabindex="0"></button>
+    <button class="t-dot"    role="tab" aria-selected="false" aria-label="Midday Sun"   data-t="1" tabindex="-1"></button>
+    <button class="t-dot"    role="tab" aria-selected="false" aria-label="Golden Hour"  data-t="2" tabindex="-1"></button>
+    <button class="t-dot"    role="tab" aria-selected="false" aria-label="Dusk"         data-t="3" tabindex="-1"></button>
+    <button class="t-dot"    role="tab" aria-selected="false" aria-label="Twilight"     data-t="4" tabindex="-1"></button>
+    <button class="t-dot"    role="tab" aria-selected="false" aria-label="Night Moon"   data-t="5" tabindex="-1"></button>
+  </div>
+
+  <!-- Scroll cue -->
+  <div class="scroll-cue" id="scue">
+    <div class="scroll-line" aria-hidden="true"></div>
+    <span>Explore</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     TRUST STRIP
+════════════════════════════════════════════ -->
+<div id="trust-strip" role="complementary" aria-label="Key facts">
+  <div class="trust-inner">
+    <div class="trust-item">
+      <span class="trust-num">35+</span>
+      <span class="trust-lbl">Years in Practice</span>
+    </div>
+    <div class="trust-sep" aria-hidden="true"></div>
+    <div class="trust-item">
+      <span class="trust-num">7</span>
+      <span class="trust-lbl">Automation Disciplines</span>
+    </div>
+    <div class="trust-sep" aria-hidden="true"></div>
+    <div class="trust-item">
+      <span class="trust-num">100+</span>
+      <span class="trust-lbl">Projects Delivered</span>
+    </div>
+    <div class="trust-sep" aria-hidden="true"></div>
+    <div class="trust-item">
+      <span class="trust-num">2</span>
+      <span class="trust-lbl">Offices: Enugu &amp; Abuja</span>
+    </div>
+    <div class="trust-sep" aria-hidden="true"></div>
+    <div class="trust-item">
+      <span class="trust-num" style="font-size:clamp(14px,1.6vw,20px);letter-spacing:0">End-to-End</span>
+      <span class="trust-lbl">Design Through Installation</span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     SERVICES
+════════════════════════════════════════════ -->
+<section id="services" aria-label="7 home automation sub-services">
+  <div class="inner">
+    <div class="reveal">
+      <span class="sect-label">What We Deliver</span>
+      <h2 class="sect-title">Seven Automation Disciplines</h2>
+      <p class="sect-sub">From scene-controlled lighting to unified whole-home intelligence — Bluelink designs and installs every layer of the smart Nigerian home.</p>
+    </div>
+    <div class="services-grid" id="svc-grid" aria-label="Home automation services grid"></div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     TECHNOLOGY BAND
+════════════════════════════════════════════ -->
+<section id="tech-band" aria-label="Technology capabilities">
+  <div class="inner">
+    <div class="reveal">
+      <span class="sect-label">Infrastructure &amp; Platform</span>
+      <h2 class="sect-title">The Foundation of Every Smart Home</h2>
+      <p class="sect-sub">Intelligent living starts below the surface — with the cabling, sensors, and integration platforms that make every system reliable and future-ready.</p>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-card reveal" style="transition-delay:0.05s">
+        <div class="tech-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M4 6h16M4 12h16M4 18h7"/>
+            <circle cx="17" cy="18" r="3"/>
+            <path d="M17 15v-3"/>
+          </svg>
+        </div>
+        <h3>Structured Cabling</h3>
+        <p>Cat 6A copper and fibre-optic backbone — every smart system depends on the quality of the cable plant beneath it. Bluelink designs and installs structured cabling to standards that support systems for decades, not seasons.</p>
+      </div>
+      <div class="tech-card reveal" style="transition-delay:0.13s">
+        <div class="tech-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M12 2a10 10 0 0 1 10 10H2A10 10 0 0 1 12 2z"/>
+            <path d="M12 12v9M8 16l4 5 4-5"/>
+            <circle cx="12" cy="12" r="2"/>
+          </svg>
+        </div>
+        <h3>Climate &amp; IAQ</h3>
+        <p>Indoor air quality monitoring across CO₂, particulate (PM2.5/10), humidity, and temperature — zone by zone. Bluelink integrates IAQ sensors with HVAC control so every room responds to what it measures, automatically.</p>
+      </div>
+      <div class="tech-card reveal" style="transition-delay:0.21s">
+        <div class="tech-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="2" y="3" width="20" height="14" rx="2"/>
+            <path d="M8 21h8M12 17v4"/>
+            <path d="M7 8h10M7 12h6"/>
+          </svg>
+        </div>
+        <h3>Unified Control</h3>
+        <p>KNX, Crestron, Control4, and custom automation platforms — integrated into a single interface covering every system in the home. One app, one panel, one voice command to govern lighting, climate, security, AV, and shading together.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     IMAGE GALLERY (dual auto-scroll rows)
+════════════════════════════════════════════ -->
+<section id="gallery-band" aria-label="Smart home imagery gallery">
+  <div class="gallery-head reveal">
+    <span class="sect-label">Intelligent Interiors</span>
+    <h2 class="sect-title">The Automated Nigerian Home</h2>
+  </div>
+  <!-- Row 1 — left to right -->
+  <div class="gallery-runner">
+    <div class="gallery-track" id="gal-track" aria-hidden="true"></div>
+  </div>
+  <!-- Row 2 — right to left (reverse) -->
+  <div class="gallery-runner">
+    <div class="gallery-track rev" id="gal-track-2" aria-hidden="true"></div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     FEATURED INSTALLATION
+════════════════════════════════════════════ -->
+<section id="featured" aria-label="Featured home automation installation">
+  <div class="featured-head reveal">
+    <span class="sect-label">Featured Installation</span>
+    <h2 class="sect-title">Agulu Villa</h2>
+    <p class="sect-sub">A whole-home automation installation across lighting, climate, security, and AV disciplines — delivered by Bluelink for a private residential client in Anambra State.</p>
+  </div>
+  <a href="https://www.bluelinkventuresltd.com/our-services/home-automation"
+     class="feat-card reveal"
+     aria-label="Agulu Villa — Home Automation Installation, Anambra State">
+    <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1400&q=80"
+         alt="Agulu Villa luxury residence — placeholder image [REPLACE WITH BLUELINK ASSET]"
+         loading="lazy">
+    <div class="feat-overlay"></div>
+    <div class="feat-info">
+      <div>
+        <p class="feat-tag">Residential · Whole-Home Automation</p>
+        <h3 class="feat-name">Agulu Villa</h3>
+        <p class="feat-loc">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Anambra State, Nigeria
+        </p>
+      </div>
+      <div class="feat-arrow" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+    </div>
+  </a>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     CTA BAND
+════════════════════════════════════════════ -->
+<section id="cta-band" aria-label="Request a home automation consultation">
+  <div class="cta-inner reveal">
+    <h2>Transform Your Home with Intelligent Automation</h2>
+    <p>
+      Speak with Bluelink's home automation specialists. We design, supply, and install integrated smart systems for new builds and retrofit projects across Nigeria's 36 states — from concept to live commissioning.
+    </p>
+    <div class="cta-btns">
+      <a href="https://www.bluelinkventuresltd.com/contact" class="btn-cta-w">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.58 3.44 2 2 0 0 1 3.55 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 5.55 5.55l.96-1.84a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        Request a Consultation
+      </a>
+      <a href="https://wa.me/2347065310968?text=Hello%20Bluelink%20Ventures%2C%20I%20am%20enquiring%20about%20Home%20Automation"
+         class="btn-cta-wa" target="_blank" rel="noopener noreferrer" aria-label="Contact Bluelink on WhatsApp about Home Automation">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+        WhatsApp Us
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<footer role="contentinfo">
+  <div class="footer-row">
+    <div class="footer-brand">
+      <h3>Bluelink Ventures Ltd</h3>
+      <p>"Linking growth from ground up" — home automation, architectural design, construction, and integrated services since 1990.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Home Automation</h4>
+      <a href="#services">Smart Lighting</a>
+      <a href="#services">HVAC &amp; Climate</a>
+      <a href="#services">Security &amp; Access</a>
+      <a href="https://www.bluelinkventuresltd.com/our-services">View All Services</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <p>+234 706 531 0968</p>
+      <p>bluelinkventuresltd@gmail.com</p>
+      <p>Plot 244 Abakaliki Road Layout,<br>Area A, Enugu State</p>
+      <p>633 David Jewibewon Crescent,<br>Apo Legislative Quarters, Abuja FCT</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 Bluelink Ventures Ltd. All rights reserved.</p>
+    <a href="https://www.bluelinkventuresltd.com" target="_blank" rel="noopener noreferrer">bluelinkventuresltd.com ↗</a>
+    <span style="font-size:11px;color:rgba(255,255,255,0.22)">SubSite #2 of 10 — Home Automation</span>
+  </div>
+</footer>
+
+
+<!-- ════════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════════ -->
+<script>
+/* ═══════════════════════════════════════════
+   1. DATA — 7 Services & Gallery Images
+═══════════════════════════════════════════ */
+const SERVICES = [
+  {
+    title: 'Smart Lighting Control',
+    desc: 'Tunable white and colour-changing LED systems programmed by scene, time of day, and occupancy. Bluelink designs lighting that adapts to how each room is used — from sunrise wake-up routines to cinema-mode evenings.',
+    icon: 'M12 2a7 7 0 0 1 7 7c0 3.5-2.5 6.4-5.8 7.7V19H9v-2.3C5.5 15.4 3 12.5 3 9a7 7 0 0 1 7-7zM9 21h6M10 24h4'
+  },
+  {
+    title: 'HVAC & Climate Intelligence',
+    desc: 'Intelligent air conditioning and ventilation control tied to occupancy, outdoor temperature, and air quality sensors. Every room maintains its ideal climate automatically — no manual adjustment required.',
+    icon: 'M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83'
+  },
+  {
+    title: 'Security & Access Control',
+    desc: 'Biometric door locks, smart video intercom, IP camera surveillance, and perimeter alarm systems unified under one platform. Remote arming, live viewing, and instant alerts keep your home protected at all times.',
+    icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'
+  },
+  {
+    title: 'Environmental & Solar Shading',
+    desc: 'Motorised blinds, curtains, and louvres that track the sun automatically — reducing solar heat gain, preserving views, and protecting interiors. Fully integrated with lighting scenes for seamless comfort.',
+    icon: 'M3 9h18M3 15h18M9 3v18M15 3v18'
+  },
+  {
+    title: 'Audio-Visual & Networking',
+    desc: 'Whole-home multi-room audio, cinema-grade home theatre, and enterprise-grade Wi-Fi infrastructure. Bluelink designs and installs AV and networking systems built for streaming-era demands in Nigerian conditions.',
+    icon: 'M3 18v-6a9 9 0 0 1 18 0v6 M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z'
+  },
+  {
+    title: 'Control Interfaces & UX',
+    desc: 'In-wall touchscreens, handheld remotes, personalised mobile apps, and voice control integration. Every interface is tailored to the household — intuitive enough for every member of the family.',
+    icon: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M9 9h6M9 13h4'
+  },
+  {
+    title: 'Energy Efficiency & Monitoring',
+    desc: 'Real-time energy dashboards, intelligent load management, solar PV integration, and generator auto-switching. Bluelink systems eliminate energy waste and optimise generator running costs — paying for themselves over time.',
+    icon: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z'
+  },
+];
+
+// Gallery Row 1 — smart home interiors
+const GALLERY_IMAGES = [
+  { url:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&q=75', cap:'Ambient Lighting' },
+  { url:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=700&q=75', cap:'Smart Interior' },
+  { url:'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=700&q=75', cap:'Open Plan Living' },
+  { url:'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=700&q=75', cap:'Modern Residence' },
+  { url:'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=700&q=75', cap:'Contemporary Home' },
+  { url:'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=700&q=75', cap:'Smart Skyline' },
+  { url:'https://images.unsplash.com/photo-1497366216548-37526070297c?w=700&q=75', cap:'Control Interface' },
+  { url:'https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=700&q=75', cap:'Premium Interior' },
+  { url:'https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=700&q=75', cap:'Exterior Lighting' },
+  { url:'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=700&q=75', cap:'Luxury Villa' },
+];
+
+// Gallery Row 2 — interiors & systems
+const GALLERY_IMAGES_2 = [
+  { url:'https://images.unsplash.com/photo-1536376072261-38c75010e6c9?w=700&q=75', cap:'Climate Zone' },
+  { url:'https://images.unsplash.com/photo-1527576539890-dfa815648363?w=700&q=75', cap:'Architectural Detail' },
+  { url:'https://images.unsplash.com/photo-1460317442991-0ec209397118?w=700&q=75', cap:'Home Construction' },
+  { url:'https://images.unsplash.com/photo-1508450859948-4e04fabaa4ea?w=700&q=75', cap:'Structure' },
+  { url:'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=700&q=75', cap:'Residential Build' },
+  { url:'https://images.unsplash.com/photo-1448630360428-65456885c650?w=700&q=75', cap:'Luxury Home' },
+  { url:'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=700&q=75', cap:'Modern Interior' },
+  { url:'https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=700&q=75', cap:'Contemporary Build' },
+  { url:'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=700&q=75', cap:'Design Detail' },
+  { url:'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=700&q=75', cap:'Smart Environment' },
+];
+
+const TAGLINE_TEXT = 'Intelligent automation for the modern Nigerian home — designed and installed by Bluelink.';
+
+/* ═══════════════════════════════════════════
+   2. KEN BURNS SLIDESHOW
+═══════════════════════════════════════════ */
+(function kbSlideshow() {
+  const slides = document.querySelectorAll('.kb-slide');
+  let cur = 0;
+  setInterval(() => {
+    slides[cur].classList.remove('active');
+    cur = (cur + 1) % slides.length;
+    slides[cur].classList.add('active');
+  }, 6000);
+})();
+
+/* ═══════════════════════════════════════════
+   3. HERO TYPEWRITER & WORD REVEAL
+═══════════════════════════════════════════ */
+(function heroReveal() {
+  // Eyebrow
+  setTimeout(() => document.getElementById('ey').classList.add('in'), 200);
+
+  // Word-by-word H1 reveal
+  const words = document.querySelectorAll('.hero-h1 .word');
+  words.forEach((w, i) => {
+    setTimeout(() => w.classList.add('in'), 380 + i * 115);
+  });
+
+  // Tagline fade + typewriter after words
+  const tagEl = document.getElementById('tagline');
+  setTimeout(() => {
+    tagEl.classList.add('in');
+    let i = 0;
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    cursor.setAttribute('aria-hidden','true');
+    const interval = setInterval(() => {
+      if (i < TAGLINE_TEXT.length) {
+        tagEl.textContent = TAGLINE_TEXT.slice(0, ++i);
+        tagEl.appendChild(cursor);
+      } else {
+        clearInterval(interval);
+        setTimeout(() => cursor.style.display = 'none', 2200);
+      }
+    }, 38);
+  }, 1400);
+
+  // CTAs
+  setTimeout(() => document.getElementById('hero-ctas').classList.add('in'), 1850);
+
+  // Scroll cue
+  setTimeout(() => document.getElementById('scue').classList.add('in'), 2400);
+})();
+
+/* ═══════════════════════════════════════════
+   4. SERVICES GRID
+═══════════════════════════════════════════ */
+(function buildServicesGrid() {
+  const grid = document.getElementById('svc-grid');
+  SERVICES.forEach((s, i) => {
+    const card = document.createElement('article');
+    card.className = 'svc-card';
+    card.setAttribute('aria-label', s.title);
+    card.style.transitionDelay = `${(i % 4) * 0.08}s`;
+    card.innerHTML = `
+      <span class="svc-num" aria-hidden="true">${String(i+1).padStart(2,'0')}</span>
+      <div class="svc-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="${s.icon}"/>
+        </svg>
+      </div>
+      <h3 class="svc-title">${s.title}</h3>
+      <p class="svc-desc">${s.desc}</p>`;
+    grid.appendChild(card);
+  });
+})();
+
+/* ═══════════════════════════════════════════
+   5. GALLERY TRACK (infinite auto-scroll)
+═══════════════════════════════════════════ */
+(function buildGallery() {
+  function fillTrack(trackId, imgArr) {
+    const track = document.getElementById(trackId);
+    if (!track) return;
+    const items = [...imgArr, ...imgArr]; // duplicate for seamless loop
+    items.forEach(img => {
+      const div = document.createElement('div');
+      div.className = 'gal-item';
+      div.innerHTML = `
+        <img src="${img.url}" alt="${img.cap} — placeholder [REPLACE WITH BLUELINK ASSET]" loading="lazy">
+        <div class="gal-caption">${img.cap}</div>`;
+      track.appendChild(div);
+    });
+  }
+  fillTrack('gal-track',   GALLERY_IMAGES);
+  fillTrack('gal-track-2', GALLERY_IMAGES_2);
+})();
+
+/* ═══════════════════════════════════════════
+   6. SCROLL REVEAL (Intersection Observer)
+═══════════════════════════════════════════ */
+(function scrollReveal() {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('vis');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal, .svc-card, .feat-card').forEach(el => obs.observe(el));
+})();
+
+/* ═══════════════════════════════════════════
+   7. THREE.JS PARTICLE SYSTEM — SUN / MOON CYCLE
+   6 templates: Dawn, Midday Sun, Golden Hour,
+                Dusk, Twilight, Night Moon
+   Lazy-loaded after first paint
+═══════════════════════════════════════════ */
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let particleSys = null;
+
+function loadThreeJs() {
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  s.onload = initParticles;
+  s.onerror = () => console.warn('[Bluelink] Three.js CDN unavailable — particles disabled');
+  document.head.appendChild(s);
+}
+
+function initParticles() {
+  if (!window.THREE) return;
+  if (reducedMotion) return;
+
+  const canvas = document.getElementById('particle-canvas');
+  const hero   = document.getElementById('hero');
+  const isMobile = window.innerWidth < 768;
+  const COUNT  = isMobile ? 420 : 1400;
+
+  const scene    = new THREE.Scene();
+  const W = hero.clientWidth, H = hero.clientHeight;
+  const camera   = new THREE.PerspectiveCamera(58, W / H, 0.1, 800);
+  camera.position.z = 85;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !isMobile });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(W, H);
+  renderer.setClearColor(0x000000, 0);
+
+  // Particle buffers
+  const pos    = new Float32Array(COUNT * 3);
+  const tgtPos = new Float32Array(COUNT * 3);
+  const cols   = new Float32Array(COUNT * 3);
+
+  // Initial colours (Dawn palette: coral/peach/warm-white)
+  for (let i = 0; i < COUNT; i++) {
+    const r = Math.random();
+    if (r < 0.55) {        // warm coral
+      cols[i*3]=1.0; cols[i*3+1]=0.52; cols[i*3+2]=0.32;
+    } else if (r < 0.85) { // peach
+      cols[i*3]=1.0; cols[i*3+1]=0.78; cols[i*3+2]=0.60;
+    } else {               // warm white
+      cols[i*3]=1.0; cols[i*3+1]=0.97; cols[i*3+2]=0.92;
+    }
+    // start scattered
+    pos[i*3]   = (Math.random()-0.5)*110;
+    pos[i*3+1] = (Math.random()-0.5)*80;
+    pos[i*3+2] = (Math.random()-0.5)*40;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,  3));
+  geo.setAttribute('color',    new THREE.BufferAttribute(cols, 3));
+
+  const mat = new THREE.PointsMaterial({
+    size: isMobile ? 0.55 : 0.65,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.78,
+    sizeAttenuation: true,
+  });
+
+  const pts = new THREE.Points(geo, mat);
+  scene.add(pts);
+
+  // ─── Colour palettes per template ────────────────
+  // Each palette: [colour0, colour1, colour2], [threshold0, threshold1]
+  // Colours are [r, g, b] in 0–1 range
+  const PALETTE = [
+    // 0 Dawn: warm coral, soft peach, warm white
+    { c: [[1.0,0.52,0.32],[1.0,0.78,0.60],[1.0,0.97,0.92]], d: [0.55, 0.85] },
+    // 1 Midday Sun: bright white, ivory, cream
+    { c: [[1.0,1.0,1.0],[0.98,0.96,0.88],[1.0,0.97,0.92]], d: [0.50, 0.80] },
+    // 2 Golden Hour: warm coral-orange, peach, warm white
+    { c: [[1.0,0.58,0.30],[1.0,0.76,0.52],[0.98,0.90,0.82]], d: [0.48, 0.78] },
+    // 3 Dusk: salmon-rose, warm grey, pale rose
+    { c: [[0.92,0.50,0.38],[0.72,0.63,0.58],[0.90,0.84,0.80]], d: [0.45, 0.78] },
+    // 4 Twilight: cool grey-blue, white, soft blue
+    { c: [[0.72,0.80,0.90],[1.0,1.0,1.0],[0.58,0.72,0.88]], d: [0.40, 0.72] },
+    // 5 Night Moon: navy, white, cool silver-grey
+    { c: [[0.04,0.18,0.43],[1.0,1.0,1.0],[0.78,0.82,0.88]], d: [0.50, 0.80] },
+  ];
+
+  function applyTemplateColors(tmplIdx) {
+    const p = PALETTE[tmplIdx];
+    for (let i = 0; i < COUNT; i++) {
+      const r = Math.random();
+      const c = r < p.d[0] ? p.c[0] : r < p.d[1] ? p.c[1] : p.c[2];
+      cols[i*3] = c[0]; cols[i*3+1] = c[1]; cols[i*3+2] = c[2];
+    }
+    geo.attributes.color.needsUpdate = true;
+  }
+
+  // ─── Template shapes ──────────────────────────
+  let currentTmpl = 0;
+  let expandFactor = 1.0;
+
+  // 0 — Dawn: radial fan of rays from below, like sunrise
+  function templateDawn() {
+    for (let i = 0; i < COUNT; i++) {
+      const frac = i / COUNT;
+      const ray   = (frac - 0.5) * Math.PI * 0.85;
+      const angle = -Math.PI / 2 + ray;
+      const dist  = (0.15 + Math.pow(Math.random(), 0.6) * 0.85) * 50 * expandFactor;
+      tgtPos[i*3]   = Math.cos(angle) * dist + (Math.random()-0.5)*2.5;
+      tgtPos[i*3+1] = Math.sin(angle) * dist + 26 * expandFactor;
+      tgtPos[i*3+2] = (Math.random()-0.5)*7;
+    }
+  }
+
+  // 1 — Midday Sun: uniformly filled circle/orb
+  function templateMiddaySun() {
+    for (let i = 0; i < COUNT; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const r     = Math.sqrt(Math.random()) * 38 * expandFactor;
+      tgtPos[i*3]   = Math.cos(angle) * r + (Math.random()-0.5)*1.2;
+      tgtPos[i*3+1] = Math.sin(angle) * r + (Math.random()-0.5)*1.2;
+      tgtPos[i*3+2] = (Math.random()-0.5)*9;
+    }
+  }
+
+  // 2 — Golden Hour: horizontal banded waves, warm light in layers
+  function templateGoldenHour() {
+    const bands   = 9;
+    const perBand = Math.floor(COUNT / bands);
+    for (let i = 0; i < COUNT; i++) {
+      const band      = Math.floor(i / perBand) % bands;
+      const posInBand = (i % perBand) / perBand;
+      const x = (posInBand - 0.5) * 90 * expandFactor;
+      const wave = Math.sin(x * 0.09 + band * 0.8) * 4.5;
+      tgtPos[i*3]   = x + (Math.random()-0.5)*1.8;
+      tgtPos[i*3+1] = (band / (bands - 1) - 0.5) * 54 * expandFactor + wave + (Math.random()-0.5)*2;
+      tgtPos[i*3+2] = (Math.random()-0.5)*5;
+    }
+  }
+
+  // 3 — Dusk: wide descending arc, setting sun on horizon
+  function templateDusk() {
+    for (let i = 0; i < COUNT; i++) {
+      const t     = i / COUNT;
+      const angle = Math.PI + t * Math.PI; // bottom semicircle
+      const spread = (Math.random() - 0.5) * 0.20;
+      const r     = (0.55 + Math.abs(spread)) * 44 * expandFactor;
+      tgtPos[i*3]   = Math.cos(angle) * r + (Math.random()-0.5)*2.2;
+      tgtPos[i*3+1] = Math.sin(angle) * r + 12 * expandFactor;
+      tgtPos[i*3+2] = (Math.random()-0.5)*8;
+    }
+  }
+
+  // 4 — Twilight: rolling sine wave bands, evening atmosphere
+  function templateTwilight() {
+    const waves   = 6;
+    const perWave = Math.floor(COUNT / waves);
+    for (let i = 0; i < COUNT; i++) {
+      const wave = Math.floor(i / perWave) % waves;
+      const t    = (i % perWave) / perWave;
+      const x    = (t - 0.5) * 92 * expandFactor;
+      const freq = 0.07 + wave * 0.016;
+      const y    = (wave / (waves - 1) - 0.5) * 52 * expandFactor
+                   + Math.sin(x * freq + wave * 1.4) * (5 + wave * 1.4);
+      tgtPos[i*3]   = x + (Math.random()-0.5)*1.6;
+      tgtPos[i*3+1] = y + (Math.random()-0.5)*2.2;
+      tgtPos[i*3+2] = (Math.random()-0.5)*11;
+    }
+  }
+
+  // 5 — Night Moon: crescent shape (NOT a starfield)
+  // Approach: outer disc minus offset cutout circle = crescent
+  function templateNightMoon() {
+    const R       = 30 * expandFactor;
+    const rCut    = 25 * expandFactor;
+    const offsetX = 14 * expandFactor;
+    for (let i = 0; i < COUNT; i++) {
+      let ox = 0, oy = 0;
+      let attempts = 0;
+      do {
+        const angle = Math.random() * Math.PI * 2;
+        const r     = (0.68 + Math.random() * 0.32) * R;
+        ox = Math.cos(angle) * r;
+        oy = Math.sin(angle) * r;
+        attempts++;
+        const dx = ox - offsetX, dy = oy;
+        if (dx*dx + dy*dy >= rCut*rCut) break; // outside cutout — accept
+      } while (attempts < 10);
+      // If still inside after 10 tries — push to visible crescent region
+      const dx = ox - offsetX, dy = oy;
+      if (dx*dx + dy*dy < rCut*rCut) {
+        const ang = Math.atan2(oy, ox) + Math.PI * 0.15;
+        ox = Math.cos(ang) * R * 0.88;
+        oy = Math.sin(ang) * R * 0.88;
+      }
+      tgtPos[i*3]   = ox + (Math.random()-0.5)*1.0;
+      tgtPos[i*3+1] = oy + (Math.random()-0.5)*1.0;
+      tgtPos[i*3+2] = (Math.random()-0.5)*4;
+    }
+  }
+
+  const TEMPLATES = [
+    templateDawn,
+    templateMiddaySun,
+    templateGoldenHour,
+    templateDusk,
+    templateTwilight,
+    templateNightMoon,
+  ];
+
+  function setTemplate(idx) {
+    currentTmpl = ((idx % 6) + 6) % 6;
+    applyTemplateColors(currentTmpl);
+    TEMPLATES[currentTmpl]();
+    document.querySelectorAll('.t-dot').forEach((d, i) => {
+      d.classList.toggle('on', i === currentTmpl);
+      d.setAttribute('aria-selected', String(i === currentTmpl));
+      d.tabIndex = i === currentTmpl ? 0 : -1;
+    });
+  }
+  setTemplate(0);
+
+  // Export for hand tracking + dots
+  particleSys = {
+    setTemplate,
+    setExpand: (f) => {
+      expandFactor = Math.max(0.15, Math.min(2.2, f));
+      TEMPLATES[currentTmpl]();
+    },
+    nextTemplate: () => setTemplate(currentTmpl + 1),
+    prevTemplate: () => setTemplate(currentTmpl - 1),
+    currentTmpl:  () => currentTmpl,
+  };
+
+  // ─── Animation loop ───────────────────────────
+  let heroVisible = true;
+  const heroObs = new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; });
+  heroObs.observe(hero);
+
+  const LERP  = 0.038;
+  const DRIFT = 0.045;
+
+  function tick() {
+    requestAnimationFrame(tick);
+    if (!heroVisible) return;
+
+    const posArr = geo.attributes.position.array;
+    for (let i = 0; i < COUNT; i++) {
+      posArr[i*3]   += (tgtPos[i*3]   - posArr[i*3])   * LERP + (Math.random()-0.5)*DRIFT;
+      posArr[i*3+1] += (tgtPos[i*3+1] - posArr[i*3+1]) * LERP + (Math.random()-0.5)*DRIFT;
+      posArr[i*3+2] += (tgtPos[i*3+2] - posArr[i*3+2]) * LERP;
+    }
+    geo.attributes.position.needsUpdate = true;
+
+    // Gentle rotation on Midday Sun (orb spins slowly)
+    if (currentTmpl === 1) pts.rotation.z += 0.0018;
+    else if (currentTmpl === 5) pts.rotation.y += 0.003; // moon rotates
+    else { pts.rotation.y *= 0.97; pts.rotation.z *= 0.97; }
+
+    renderer.render(scene, camera);
+  }
+  tick();
+
+  // ─── Resize ───────────────────────────────────
+  window.addEventListener('resize', () => {
+    const W2 = hero.clientWidth, H2 = hero.clientHeight;
+    renderer.setSize(W2, H2);
+    camera.aspect = W2 / H2;
+    camera.updateProjectionMatrix();
+  });
+}
+
+// ─── Template dot clicks ─────────────────────────
+document.querySelectorAll('.t-dot').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (particleSys) particleSys.setTemplate(+btn.dataset.t);
+  });
+  btn.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); if (particleSys) particleSys.nextTemplate(); }
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); if (particleSys) particleSys.prevTemplate(); }
+  });
+});
+
+// ─── Mouse interaction ────────────────────────────
+(function mouseInteraction() {
+  const hero = document.getElementById('hero');
+  let isDragging = false, startX = 0;
+
+  hero.addEventListener('mousemove', e => {
+    if (!particleSys) return;
+    const rx = (e.clientX / hero.clientWidth  - 0.5) * 2;
+    const ry = (e.clientY / hero.clientHeight - 0.5) * 2;
+    const dist = Math.sqrt(rx*rx + ry*ry);
+    particleSys.setExpand(1 + dist * 0.5);
+  });
+  hero.addEventListener('mouseleave', () => { if (particleSys) particleSys.setExpand(1); });
+
+  // Drag to cycle templates (desktop)
+  hero.addEventListener('mousedown',  e => { isDragging = true; startX = e.clientX; });
+  window.addEventListener('mouseup',  e => {
+    if (!isDragging) return;
+    isDragging = false;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 60 && particleSys) {
+      dx > 0 ? particleSys.prevTemplate() : particleSys.nextTemplate();
+    }
+  });
+
+  // Touch swipe
+  let touchX = 0;
+  hero.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+  hero.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 60 && particleSys) {
+      dx > 0 ? particleSys.prevTemplate() : particleSys.nextTemplate();
+    }
+  });
+
+  // Touch expand
+  hero.addEventListener('touchmove', e => {
+    if (!particleSys) return;
+    const t = e.touches[0];
+    const rx = (t.clientX / hero.clientWidth  - 0.5) * 2;
+    const ry = (t.clientY / hero.clientHeight - 0.5) * 2;
+    particleSys.setExpand(1 + Math.sqrt(rx*rx + ry*ry) * 0.6);
+  }, { passive: true });
+})();
+
+/* ═══════════════════════════════════════════
+   8. MEDIAPIPE HAND TRACKING
+═══════════════════════════════════════════ */
+let handsLoaded = false;
+
+document.getElementById('cam-btn').addEventListener('click', async function() {
+  if (reducedMotion) {
+    document.getElementById('cam-label').textContent = 'Motion reduced — camera disabled';
+    return;
+  }
+  this.disabled = true;
+  this.textContent = 'Requesting camera…';
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 320, height: 240 } });
+    const video  = document.getElementById('cam-video');
+    video.srcObject = stream;
+    await video.play();
+
+    document.getElementById('cam-label').textContent = 'Camera active — open palm / fist / pinch';
+    this.textContent = '● Camera On';
+
+    if (!handsLoaded) {
+      handsLoaded = true;
+      loadMediaPipe(video);
+    }
+  } catch (err) {
+    document.getElementById('cam-label').textContent = 'Camera denied — using auto mode';
+    this.textContent = 'Enable Camera Interaction';
+    this.disabled = false;
+    console.warn('[Bluelink] Camera access denied:', err.message);
+  }
+});
+
+function loadMediaPipe(video) {
+  const label = document.getElementById('cam-label');
+  label.textContent = 'Loading model…';
+
+  function loadScript(src, onDone, onFail) {
+    const s = document.createElement('script');
+    s.src = src;
+    s.crossOrigin = 'anonymous';
+    s.onload  = onDone;
+    s.onerror = onFail;
+    document.head.appendChild(s);
+  }
+
+  loadScript(
+    'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js',
+    () => {
+      loadScript(
+        'https://cdn.jsdelivr.net/npm/@tensorflow-models/handpose@0.1.0/dist/handpose.min.js',
+        () => initHandTracking(video),
+        () => { label.textContent = 'Handpose model failed — using mouse mode'; }
+      );
+    },
+    () => { label.textContent = 'TF.js failed to load — using mouse mode'; }
+  );
+}
+
+async function initHandTracking(video) {
+  if (!window.handpose || !window.tf) {
+    document.getElementById('cam-label').textContent = 'Model unavailable — using mouse mode';
+    return;
+  }
+
+  const label    = document.getElementById('cam-label');
+  const hint     = document.getElementById('gesture-hint');
+  const previewC = document.getElementById('hand-preview-canvas');
+  const pCtx     = previewC.getContext('2d');
+
+  label.textContent = 'Loading hand model…';
+
+  let model;
+  try {
+    model = await handpose.load({ maxContinuousChecks: 13, detectionConfidence: 0.8 });
+  } catch(e) {
+    label.textContent = 'Hand model failed — using mouse mode';
+    console.warn('[Bluelink] handpose load error', e);
+    return;
+  }
+
+  label.textContent = 'Hand tracking active ✋';
+  previewC.classList.add('active');
+  hint.classList.add('active');
+
+  let prevWristNX = null;
+  let swipeCooldown = 0;
+  const SWIPE_THRESH = 0.09;
+
+  const TIPS  = [4, 8, 12, 16, 20];
+  const BONES = [
+    [0,1],[1,2],[2,3],[3,4],
+    [0,5],[5,6],[6,7],[7,8],
+    [0,9],[9,10],[10,11],[11,12],
+    [0,13],[13,14],[14,15],[15,16],
+    [0,17],[17,18],[18,19],[19,20]
+  ];
+
+  function drawSkeleton(lm, W, H) {
+    pCtx.clearRect(0, 0, previewC.width, previewC.height);
+    pCtx.save();
+    pCtx.scale(-1, 1);
+    pCtx.drawImage(video, -previewC.width, 0, previewC.width, previewC.height);
+    pCtx.restore();
+    pCtx.strokeStyle = 'rgba(255,255,255,0.55)';
+    pCtx.lineWidth   = 1.2;
+    BONES.forEach(([a, b]) => {
+      const ax = (1 - lm[a][0]/W) * previewC.width,  ay = (lm[a][1]/H) * previewC.height;
+      const bx = (1 - lm[b][0]/W) * previewC.width,  by = (lm[b][1]/H) * previewC.height;
+      pCtx.beginPath(); pCtx.moveTo(ax, ay); pCtx.lineTo(bx, by); pCtx.stroke();
+    });
+    lm.forEach((pt, i) => {
+      const x = (1 - pt[0]/W) * previewC.width;
+      const y = (pt[1]/H) * previewC.height;
+      pCtx.beginPath();
+      pCtx.arc(x, y, TIPS.includes(i) ? 3.5 : 2, 0, Math.PI*2);
+      pCtx.fillStyle = TIPS.includes(i) ? '#ffffff' : 'rgba(255,255,255,0.6)';
+      pCtx.fill();
+    });
+  }
+
+  function setHint(text) { hint.textContent = text; }
+
+  async function detectLoop() {
+    if (video.readyState >= 2) {
+      const VW = video.videoWidth  || 320;
+      const VH = video.videoHeight || 240;
+      previewC.width  = 160;
+      previewC.height = Math.round(160 * VH / VW);
+
+      let predictions;
+      try { predictions = await model.estimateHands(video); }
+      catch(e) { requestAnimationFrame(detectLoop); return; }
+
+      if (predictions.length > 0) {
+        const lm = predictions[0].landmarks;
+        drawSkeleton(lm, VW, VH);
+
+        const wristNX = lm[0][0] / VW;
+
+        // Spread: avg normalised distance from wrist to fingertips
+        const spread = TIPS.reduce((sum, ti) => {
+          const dx = (lm[ti][0] - lm[0][0]) / VW;
+          const dy = (lm[ti][1] - lm[0][1]) / VH;
+          return sum + Math.sqrt(dx*dx + dy*dy);
+        }, 0) / TIPS.length;
+
+        // Pointing detection
+        const idxNX = (lm[8][0]-lm[0][0])/VW,  idxNY = (lm[8][1]-lm[0][1])/VH;
+        const midNX = (lm[12][0]-lm[0][0])/VW, midNY = (lm[12][1]-lm[0][1])/VH;
+        const rngNX = (lm[16][0]-lm[0][0])/VW, rngNY = (lm[16][1]-lm[0][1])/VH;
+        const indexDist  = Math.sqrt(idxNX*idxNX + idxNY*idxNY);
+        const middleDist = Math.sqrt(midNX*midNX + midNY*midNY);
+        const ringDist   = Math.sqrt(rngNX*rngNX + rngNY*rngNY);
+        const isPointing = indexDist > 0.14
+          && indexDist > middleDist * 1.25
+          && indexDist > ringDist   * 1.20;
+
+        if (isPointing) {
+          const fvX = lm[8][0] - lm[5][0];
+          const fvY = lm[8][1] - lm[5][1];
+          const fLen = Math.sqrt(fvX*fvX + fvY*fvY);
+          if (fLen > 15) {
+            const vertComp = fvY / fLen;
+            const DEAD = 0.18;
+            if (Math.abs(vertComp) > DEAD) {
+              const t     = (Math.abs(vertComp) - DEAD) / (1 - DEAD);
+              const speed = Math.sign(vertComp) * Math.pow(t, 0.55) * 420;
+              window.scrollBy({ top: speed, behavior: 'auto' });
+              const pct = Math.round(t * 100);
+              if (vertComp < 0) setHint(`☝️ POINTING UP — ${pct}% speed`);
+              else              setHint(`👇 POINTING DOWN — ${pct}% speed`);
+            } else {
+              setHint('☞ POINTING — tilt ↑↓ to scroll');
+            }
+          }
+          if (particleSys) particleSys.setExpand(1);
+
+        } else if (spread > 0.26) {
+          if (particleSys) particleSys.setExpand(0.9 + spread * 4.5);
+          setHint('✋ OPEN PALM — expand');
+        } else if (spread < 0.12) {
+          if (particleSys) particleSys.setExpand(0.2);
+          setHint('✊ FIST — contract');
+        } else {
+          if (particleSys) particleSys.setExpand(1);
+          setHint('');
+        }
+
+        // Pinch → next template
+        const ptx = (lm[4][0] - lm[8][0]) / VW;
+        const pty = (lm[4][1] - lm[8][1]) / VH;
+        const pinch = Math.sqrt(ptx*ptx + pty*pty);
+        if (pinch < 0.04 && swipeCooldown === 0) {
+          if (particleSys) particleSys.nextTemplate();
+          setHint('🤏 PINCH — next template');
+          swipeCooldown = 30;
+        }
+
+        // Horizontal wrist swipe → cycle template
+        if (prevWristNX !== null) {
+          const vx = prevWristNX - wristNX;
+          if (Math.abs(vx) > SWIPE_THRESH && swipeCooldown === 0) {
+            if (particleSys) {
+              vx > 0 ? particleSys.nextTemplate() : particleSys.prevTemplate();
+            }
+            setHint(vx > 0 ? '→ SWIPE — next' : '← SWIPE — prev');
+            swipeCooldown = 24;
+          }
+        }
+        prevWristNX = wristNX;
+
+      } else {
+        pCtx.clearRect(0, 0, previewC.width, previewC.height);
+        pCtx.save();
+        pCtx.scale(-1, 1);
+        pCtx.drawImage(video, -previewC.width, 0, previewC.width, previewC.height);
+        pCtx.restore();
+        if (particleSys) particleSys.setExpand(1);
+        prevWristNX = null;
+        setHint('No hand detected');
+      }
+
+      if (swipeCooldown > 0) swipeCooldown--;
+    }
+    requestAnimationFrame(detectLoop);
+  }
+  detectLoop();
+}
+
+/* ═══════════════════════════════════════════
+   9. INIT
+═══════════════════════════════════════════ */
+// Lazy-load Three.js after hero paint
+requestAnimationFrame(() => setTimeout(loadThreeJs, 180));
+
+// Arrow keys to cycle templates
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' && particleSys) particleSys.nextTemplate();
+  if (e.key === 'ArrowLeft'  && particleSys) particleSys.prevTemplate();
+});
+</script>
+<script src="js/particle-engine.js"></script>
+<script src="js/hand-gestures.js"></script>
+<script src="js/site-boot.js"></script>
+
+<!--
+════════════════════════════════════════════════════════════
+HOW TO HOST & GET THE FINAL URL
+════════════════════════════════════════════════════════════
+
+OPTION A — Vercel Drop (recommended)
+1. Go to https://vercel.com/new — drag & drop this file
+2. Vercel gives a URL like: https://home-automation-subsite.vercel.app/home-automation-subsite.html
+3. Or use Netlify Drop: https://app.netlify.com/drop
+
+OPTION B — GitHub Pages
+1. Create a public repo, upload this file, enable Pages
+2. URL: https://[username].github.io/[repo]/home-automation-subsite.html
+
+NOTES:
+  • Camera/hand tracking requires HTTPS
+  • Replace all [REPLACE WITH BLUELINK ASSET] image URLs with Bluelink photography
+  • WhatsApp CTA: wa.me/2347065310968 with Home Automation pre-fill text
+════════════════════════════════════════════════════════════
+-->
+</body>
+</html>
